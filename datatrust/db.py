@@ -173,4 +173,22 @@ def check_database() -> dict:
             versions = [r[0] for r in conn.execute(text("SELECT version FROM schema_migrations ORDER BY version"))]
         return {"ok": True, "dialect": get_engine().dialect.name, "migrations": versions}
     except Exception as exc:
-        return {"ok": False, "error": exc.__class__.__name__}
+        return {"ok": False, "error": exc.__class__.__name__, "hint": _db_error_hint(exc)}
+
+
+def _db_error_hint(exc: Exception) -> str:
+    """Categorise a connection error for /health without echoing credentials."""
+    msg = str(exc).lower()
+    if "tenant/user" in msg and "not found" in msg:
+        return "pooler_host_or_user_wrong: copie o host exato (aws-0/aws-1...) e o usuario postgres.<projeto> do Supabase > Connect > Session pooler"
+    if "password authentication failed" in msg:
+        return "wrong_password: senha do banco incorreta (reset em Supabase > Database)"
+    if "could not translate host name" in msg or "name or service not known" in msg:
+        return "host_not_found: endereco do servidor digitado errado"
+    if "timeout" in msg or "timed out" in msg:
+        return "timeout: banco nao respondeu (projeto pausado ou rede bloqueada)"
+    if "network is unreachable" in msg:
+        return "ipv6_only: use o Session pooler, nao a Direct connection"
+    if "invalid" in msg and "url" in msg:
+        return "invalid_url: formato da DATABASE_URL"
+    return "unknown"
