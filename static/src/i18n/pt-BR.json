@@ -348,7 +348,8 @@
     "validation": {
       "email": "Informe um e-mail válido.",
       "password": "A senha precisa ter pelo menos 8 caracteres.",
-      "match": "As senhas não coincidem."
+      "match": "As senhas não coincidem.",
+      "passwordRequired": "Informe sua senha."
     },
     "supabase": {
       "invalid_credentials": "E-mail ou senha incorretos.",
@@ -360,13 +361,16 @@
       "signup_disabled": "O cadastro está desativado.",
       "same_password": "A nova senha deve ser diferente da atual.",
       "session_not_found": "Sessão não encontrada. Entre novamente.",
-      "default": "Não foi possível concluir. Tente novamente."
+      "default": "Não foi possível concluir. Tente novamente.",
+      "network_error": "Não foi possível conectar ao serviço de login. Tente novamente em instantes.",
+      "service_unavailable": "O serviço de login está temporariamente indisponível. Tente novamente em instantes."
     },
     "callbackWorking": "Concluindo o login…",
     "callbackError": "Não foi possível concluir o login. O link pode ter expirado.",
     "sessionExpired": "Sua sessão expirou. Entre novamente.",
     "google": "Entrar com Google",
-    "orEmail": "ou use seu e-mail"
+    "orEmail": "ou use seu e-mail",
+    "googleUnavailable": "O acesso pelo Google está indisponível. Entre com seu e-mail e senha."
   },
   "app": {
     "title": "Minhas auditorias",

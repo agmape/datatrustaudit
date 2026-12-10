@@ -348,7 +348,8 @@
     "validation": {
       "email": "Ingrese un correo electrónico válido.",
       "password": "La contraseña debe tener al menos 8 caracteres.",
-      "match": "Las contraseñas no coinciden."
+      "match": "Las contraseñas no coinciden.",
+      "passwordRequired": "Introduce tu contraseña."
     },
     "supabase": {
       "invalid_credentials": "Correo electrónico o contraseña incorrectos.",
@@ -360,13 +361,16 @@
       "signup_disabled": "El registro está desactivado.",
       "same_password": "La nueva contraseña debe ser diferente de la actual.",
       "session_not_found": "Sesión no encontrada. Inicie sesión nuevamente.",
-      "default": "No se pudo completar. Inténtelo de nuevo."
+      "default": "No se pudo completar. Inténtelo de nuevo.",
+      "network_error": "No se pudo conectar al servicio de acceso. Inténtalo de nuevo en un momento.",
+      "service_unavailable": "El servicio de acceso no está disponible temporalmente. Inténtalo de nuevo en un momento."
     },
     "callbackWorking": "Completando el inicio de sesión…",
     "callbackError": "No se pudo completar el inicio de sesión. El enlace puede haber caducado.",
     "sessionExpired": "Su sesión ha expirado. Inicie sesión nuevamente.",
     "google": "Continuar con Google",
-    "orEmail": "o usa tu correo"
+    "orEmail": "o usa tu correo",
+    "googleUnavailable": "El acceso con Google no está disponible. Inicia sesión con tu correo y contraseña."
   },
   "app": {
     "title": "Mis auditorías",
