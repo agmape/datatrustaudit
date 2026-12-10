@@ -48,7 +48,7 @@
   "home": {
     "title": "Auditoria de tags e privacidade",
     "accent": "baseada em evidências",
-    "sub": "Visitamos o site em um navegador real, testamos o comportamento antes e depois do consentimento e mostramos exatamente onde cada coisa foi observada. Se não pudermos observar, dizemos isso.",
+    "sub": "Acessamos o site em um navegador real, testamos seu comportamento antes e depois do consentimento e indicamos exatamente onde fizemos cada observação. Quando algo não pode ser observado, deixamos isso explícito.",
     "f1t": "Evidência para cada afirmação",
     "f1d": "Requisições de rede, cookies, dataLayer, gtag/fbq e código-fonte — cada achado aponta para a evidência coletada.",
     "f2t": "Consentimento testado de verdade",
