@@ -2,7 +2,7 @@
 DataTrust Audit — application entry point.
 
 There is exactly ONE audit pipeline (datatrust.pipeline.run_scan) exposed via
-api/audit.py. No login, plan or database is required to scan or read results.
+api/audit.py. Analyses require a verified account and a persistent database.
 
     uvicorn main:app --host 0.0.0.0 --port 8000
 """
@@ -52,8 +52,10 @@ async def lifespan(_app: FastAPI):
     if os.getenv("DEV_ADMIN_MODE", "").lower() == "true" or os.getenv("VITE_DEV_ADMIN_MODE", "").lower() == "true":
         log.warning("DEV_ADMIN_MODE is set in the environment but is IGNORED: there is no synthetic/dev administrator access.")
     cfg = dt_auth.auth_configured()
-    if not (cfg["supabase_url"] and cfg["jwt_secret"]):
-        log.warning("Supabase auth is not fully configured (%s): sign-in will be unavailable; public scans keep working.", cfg)
+    if not cfg["supabase_url"]:
+        log.warning("SUPABASE_URL is missing: sign-in verification is unavailable.")
+    elif not cfg["jwt_secret"]:
+        log.info("Supabase JWT verification uses project JWKS; legacy HS256 verification is not enabled.")
     yield
 
 

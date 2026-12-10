@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator, Optional
 
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -148,8 +148,10 @@ def run_migrations(engine: Optional[Engine] = None) -> list:
     eng = engine or get_engine()
     applied_now = []
     with eng.begin() as conn:
-        conn.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations "
-                          "(version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)"))
+        # An up-to-date production runtime needs table access, not schema-creation rights.
+        if not inspect(conn).has_table("schema_migrations"):
+            conn.execute(text("CREATE TABLE schema_migrations "
+                              "(version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)"))
         done = {r[0] for r in conn.execute(text("SELECT version FROM schema_migrations"))}
     for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
         version = path.stem

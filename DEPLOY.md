@@ -27,6 +27,23 @@ DATATRUST_MAX_CONCURRENT_SCANS=2
 
 Confira em `https://<backend>/health`.
 
+### Acesso do backend ao PostgreSQL
+
+Em produção, use uma conta exclusiva `datatrust_runtime`, sem privilégios de administrador,
+criação de bancos/esquemas/roles ou bypass de RLS. A senha fica apenas na variável
+`DATABASE_URL` do servidor. Depois de criar essa conta, aplique `scripts/secure_postgres.sql`
+como proprietário do banco: ele limita a conta às oito tabelas do DataTrust, habilita RLS
+e remove o acesso direto de `anon` e `authenticated` a essas tabelas. Os dados passam pela API
+FastAPI, que verifica o JWT e a propriedade de cada auditoria. Os registros existentes são preservados.
+
+Aplique migrações futuras com a conta de manutenção antes de publicar o backend. Uma base já
+atualizada inicia sem executar DDL, permitindo que a conta de execução permaneça sem permissão
+para criar ou alterar tabelas. Projetos com chaves de assinatura ES256/RS256 usam o JWKS público;
+`SUPABASE_JWT_SECRET` só é necessário para sessões antigas assinadas com HS256.
+
+O botão Google só é exibido quando o provedor está habilitado no Supabase. O acesso por
+e-mail e senha continua disponível; habilitar Google exige configurar suas credenciais OAuth.
+
 Segurança: o host precisa bloquear saída para redes privadas/metadados de nuvem (ver *SSRF residual risk* em `ACCURACY_AND_LIMITATIONS.md`).
 
 ## 2. Frontend (Vercel)

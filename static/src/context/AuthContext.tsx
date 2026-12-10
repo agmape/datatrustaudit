@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import { ApiError, apiFetch, setAuthFailureHandler } from '@/lib/api';
+import { authErrorCode } from '@/lib/auth-errors';
 
 /** Commercial rules of a plan, as returned by the server (never hardcoded on the client). */
 export interface Entitlements {
@@ -58,7 +59,7 @@ const NEXT_KEY = 'dt-next';
 export const rememberNext = (path: string) => sessionStorage.setItem(NEXT_KEY, path);
 export const takeNext = (): string | null => { const v = sessionStorage.getItem(NEXT_KEY); sessionStorage.removeItem(NEXT_KEY); return v; };
 
-const errKey = (e: any): string => (e?.code || e?.error_code || '').toString() || (e?.status === 429 ? 'over_request_rate_limit' : 'default');
+const errKey = authErrorCode;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -84,8 +85,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(data.session);
       tokenRef.current = data.session?.access_token ?? null;
       if (data.session) await loadMe();
-      if (alive) setLoading(false);
-    });
+    }).catch(() => {
+      if (alive) { setSession(null); setMe(null); }
+    }).finally(() => { if (alive) setLoading(false); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       tokenRef.current = s?.access_token ?? null;

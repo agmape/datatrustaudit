@@ -348,7 +348,8 @@
     "validation": {
       "email": "Enter a valid email address.",
       "password": "Password must be at least 8 characters.",
-      "match": "Passwords do not match."
+      "match": "Passwords do not match.",
+      "passwordRequired": "Enter your password."
     },
     "supabase": {
       "invalid_credentials": "Incorrect email or password.",
@@ -360,13 +361,16 @@
       "signup_disabled": "Sign up is disabled.",
       "same_password": "The new password must be different from the current password.",
       "session_not_found": "Session not found. Please sign in again.",
-      "default": "Unable to complete. Please try again."
+      "default": "Unable to complete. Please try again.",
+      "network_error": "Could not connect to the sign-in service. Please try again shortly.",
+      "service_unavailable": "The sign-in service is temporarily unavailable. Please try again shortly."
     },
     "callbackWorking": "Completing sign-in…",
     "callbackError": "Could not complete sign-in. The link may have expired.",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "google": "Continue with Google",
-    "orEmail": "or use your e-mail"
+    "orEmail": "or use your e-mail",
+    "googleUnavailable": "Google sign-in is unavailable. Sign in with your email and password."
   },
   "app": {
     "title": "My audits",
