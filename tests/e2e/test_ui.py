@@ -72,7 +72,8 @@ def stack(tmp_path_factory, scanned):
     env = dict(os.environ, VITE_SUPABASE_URL=TEST_SUPABASE_URL, VITE_SUPABASE_ANON_KEY="sb_publishable_e2e_test_key_000000000",
                DT_API_TARGET=f"http://127.0.0.1:{api_port}", BROWSER="none")
     vite = subprocess.Popen(f"npm run dev -- --host 127.0.0.1 --port {ui_port} --strictPort", cwd=ROOT / "static", env=env, shell=True,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            start_new_session=(os.name != "nt"))
     for _ in range(150):
         try:
             if requests.get(f"http://127.0.0.1:{ui_port}/", timeout=1).ok: break
@@ -80,7 +81,12 @@ def stack(tmp_path_factory, scanned):
     else:
         pytest.fail("vite did not start")
     yield {"ui": f"http://127.0.0.1:{ui_port}", "api": f"http://127.0.0.1:{api_port}", "engine": eng}
-    subprocess.run(f"taskkill /PID {vite.pid} /T /F", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if os.name == "nt":
+        subprocess.run(f"taskkill /PID {vite.pid} /T /F", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        import signal
+        try: os.killpg(vite.pid, signal.SIGTERM)
+        except ProcessLookupError: pass
     server.should_exit = True
     th.join(timeout=10)
     audit_api.run_scan = real_run
@@ -134,10 +140,33 @@ def premium_page(browser, stack, email, **kw):
     return ctx, ctx.new_page()
 
 
+NAV = "Áreas do relatório"
+
+
+def report_nav(page, label="Resumo do gestor", nav=NAV):
+    if isinstance(label, str):                       # the accessible name may end with a count ("Plano de ação 4")
+        label = re.compile(r"^" + re.escape(label) + r"(\s*\d+)?$")
+    return page.get_by_role("navigation", name=nav).get_by_role("button", name=label)
+
+
 def run_scan_ui(page, url="https://site.example/"):
     page.get_by_label("URL").fill(url)
     page.get_by_role("button", name="Auditar").click()
-    page.get_by_role("tab", name="Visão do gestor").wait_for(timeout=30000)
+    page.wait_for_url(re.compile(r"/auditorias/[0-9a-f-]{36}"), timeout=30000)      # every saved report gets its own URL
+    report_nav(page).first.wait_for(timeout=30000)
+
+
+def findings_count(page):
+    txt = page.get_by_role("navigation", name=NAV).get_by_role("button", name=re.compile(r"^Evidências técnicas")).inner_text()
+    return int(re.search(r"(\d+)\s*$", txt).group(1))
+
+
+WIDEST = """(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1)
+  .slice(-4).map(e => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right) + ' ' + (e.textContent || '').slice(0, 60)).join(' | '))()"""
+
+
+def same_page_x(page):
+    return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -148,31 +177,39 @@ def test_anonymous_visitor_sees_free_account_cta_and_cannot_run_analyses(browser
     page.get_by_label("URL").fill("https://site.example/")
     page.get_by_role("button", name="Auditar").click()
     page.get_by_text("Criar conta grátis (sem cartão)").first.wait_for(timeout=10000)
-    assert page.get_by_role("tab", name="Visão do gestor").count() == 0
+    assert page.get_by_role("navigation", name=NAV).count() == 0
     ctx.close()
 
 
-def test_manager_view_in_portuguese_then_technical_with_same_numbers(browser, stack):
+def test_manager_summary_in_portuguese_then_evidence_and_back_to_the_same_place(browser, stack):
     ctx, page = premium_page(browser, stack, "views@example.com"); page.goto(stack["ui"] + "/")
     run_scan_ui(page)
-    mgr = page.locator("main").inner_text()
-    assert "Principais problemas confirmados" in mgr and "O que encontramos" in mgr and "O que pedir para a equipe" in mgr
-    assert "Ferramentas continuaram enviando dados depois de" in mgr                      # finding title, Portuguese, from the engine rule code
-    assert "Visibilidade do plano" in mgr and "100%" in mgr
-    assert not ENGLISH.search(mgr.split("Limites desta auditoria")[0]), ENGLISH.search(mgr).group(0)
+    area = page.locator("#report-area")
+    mgr = area.text_content()
+    for part in ["Em resumo", "Posso confiar nos números?", "O site respeita a escolha do visitante?", "O que pedir à equipe",
+                 "Copiar orientação para a equipe", "Ver evidência", "O site continua enviando dados depois que o visitante recusa os cookies."]:
+        assert part in mgr, part
+    assert not ENGLISH.search(mgr), ENGLISH.search(mgr).group(0)
     low = mgr.lower()
-    assert "multa estimada" not in low and "multa de" not in low and "violando a lgpd" not in low
-    head = page.locator("main").get_by_text(re.compile(r"Achados: \d+")).first.inner_text()
-    n_total = int(re.search(r"Achados: (\d+)", head).group(1))
-    page.get_by_role("tab", name="Visão técnica").click()
-    head2 = page.locator("main").get_by_text(re.compile(r"Achados: \d+")).first.inner_text()
-    assert head2 == head                                                                    # identical counts in both views
-    page.get_by_role("tab", name=re.compile(r"^Achados \(")).click()
-    assert page.locator("[id^='tech-F-']").count() == n_total                                # Premium: every detail
-    page.get_by_role("tab", name="Visão do gestor").click()
-    page.get_by_role("button", name="Ver detalhes técnicos").first.click()
-    page.get_by_role("tab", name="Visão técnica", selected=True).wait_for()
-    assert page.locator("[id^='tech-F-']").count() == 1
+    assert "multa" not in low and "violando a lgpd" not in low and "conforme com a lgpd" not in low
+    assert 1 <= page.locator("li[id^='prio-']").count() <= 3                               # at most three priorities
+    assert page.locator("#report-area [aria-expanded='true']").count() == 0                 # secondary details closed by default
+    n_total = findings_count(page)
+    report_nav(page, "Plano de ação").click(); page.wait_for_url(re.compile(r"area=plano"))
+    report_nav(page, re.compile(r"^Evidências técnicas")).click(); page.wait_for_url(re.compile(r"area=evidencias"))
+    assert page.locator("li[id^='ev-F-']").count() == n_total                               # Premium: every detail
+    page.go_back(); page.wait_for_url(re.compile(r"area=plano"))                            # Back = previous area
+    page.go_back(); page.get_by_text("Em resumo").wait_for()
+    page.evaluate("window.scrollTo(0, 400)"); page.wait_for_timeout(200)
+    y = page.evaluate("window.scrollY")
+    page.get_by_role("button", name="Ver evidência").first.click()
+    page.wait_for_url(re.compile(r"area=evidencias.*achado=F-\d+"))
+    assert page.locator("li[id^='ev-F-'] [aria-expanded='true']").count() == 1             # only that item opens
+    page.reload(); report_nav(page, re.compile(r"^Evidências técnicas")).wait_for()
+    assert page.locator("li[id^='ev-F-'] [aria-expanded='true']").count() == 1             # reload keeps the place
+    page.get_by_role("button", name="Voltar para Resumo do gestor").click()
+    page.get_by_text("Em resumo").wait_for(); page.wait_for_timeout(300)
+    assert abs(page.evaluate("window.scrollY") - y) < 5                                     # same position in the summary
     ctx.close()
 
 
@@ -180,9 +217,10 @@ def test_language_switch_persists_and_returns_to_portuguese(browser, stack):
     ctx, page = premium_page(browser, stack, "lang@example.com"); page.goto(stack["ui"] + "/")
     run_scan_ui(page)
     page.get_by_role("button", name="EN", exact=True).click()
-    page.get_by_role("tab", name="Manager view").wait_for()
+    report_nav(page, "Manager summary", "Report areas").wait_for()
     EN = json.loads((ROOT / "static/src/i18n/en.json").read_text(encoding="utf-8"))
-    assert EN["report"]["topProblems"] in page.locator("main").inner_text()
+    assert EN["r2"]["inShort"] in page.locator("main").text_content()
+    assert "The site keeps sending data after the visitor rejects cookies." in page.locator("main").inner_text()
     page.reload(); assert page.locator("html").get_attribute("lang") == "en"                # choice persisted
     page.get_by_role("button", name="PT", exact=True).click()
     page.reload(); assert page.locator("html").get_attribute("lang") == "pt-BR"
@@ -234,21 +272,21 @@ def test_free_user_flow_quota_visibility_history_reopen_and_daily_limit(browser,
     assert "0 de 1 domínios" in page.locator("main").inner_text() and "0 de 1 hoje" in page.locator("main").inner_text()
     assert page.get_by_role("switch").first.is_disabled()                                  # Free: multi-page scan locked
     run_scan_ui(page)
-    main_txt = page.locator("main").inner_text()
-    assert "Visibilidade do plano" in main_txt and "30%" in main_txt
-    assert re.search(r"\d+ de \d+ detalhes disponíveis no Free", main_txt)                # real count of withheld details
-    assert page.get_by_role("link", name="Comparar planos").count() >= 1
     page.get_by_text("Esta auditoria foi salva no seu histórico.").wait_for()
-    page.get_by_role("link", name="Abrir").first.click()
-    page.wait_for_url(re.compile(r"/auditorias/[0-9a-f-]{36}$"))
+    main_txt = page.locator("main").inner_text()
+    assert re.search(r"Visibilidade do plano: \d+ de \d+ detalhes disponíveis · Free", main_txt)
+    assert page.get_by_role("link", name="Comparar planos").count() >= 1
+    report_nav(page, re.compile(r"^Evidências técnicas")).click()
+    assert re.search(r"\d+ de \d+ detalhes disponíveis no Free", page.locator("main").inner_text())   # real count of withheld details
     url = page.url
-    page.get_by_role("tab", name="Visão do gestor").wait_for()
+    assert re.search(r"/auditorias/[0-9a-f-]{36}\?area=evidencias$", url)
     page.goto(url); page.reload()                                                           # direct URL + refresh
-    page.get_by_role("tab", name="Visão do gestor").wait_for(timeout=20000)
+    report_nav(page, re.compile(r"^Evidências técnicas")).wait_for(timeout=20000)
+    assert report_nav(page, re.compile(r"^Evidências técnicas")).get_attribute("aria-current") == "page"
     page.get_by_role("button", name="EN", exact=True).click()
-    page.get_by_role("tab", name="Manager view").wait_for()
+    report_nav(page, "Manager summary", "Report areas").wait_for()
     page.get_by_role("button", name="PT", exact=True).click()
-    page.get_by_role("tab", name="Visão do gestor").wait_for()
+    report_nav(page).wait_for()
     page.goto(stack["ui"] + "/app")
     page.get_by_text(re.compile(r"1 de 3 análises neste mês")).first.wait_for(timeout=15000)   # reopen/language did not consume
     page.get_by_label("URL").fill("https://site.example/")
@@ -261,12 +299,12 @@ def test_other_users_audit_url_is_not_readable(browser, stack):
     a = mk_user(stack, "a@example.com"); b = mk_user(stack, "b@example.com")
     ca = new_ctx(browser, stack, session_for(a, "a@example.com")); pa = ca.new_page(); pa.goto(stack["ui"] + "/app")
     pa.get_by_text(re.compile(r"análises neste mês")).first.wait_for(timeout=15000)
-    run_scan_ui(pa); pa.get_by_role("link", name="Abrir").first.click(); pa.wait_for_url(re.compile(r"/auditorias/"))
+    run_scan_ui(pa)
     audit_url = pa.url
     cb = new_ctx(browser, stack, session_for(b, "b@example.com")); pb = cb.new_page(); pb.goto(audit_url)
     pb.get_by_role("alert").wait_for(timeout=15000)
     assert "Não encontrado" in pb.get_by_role("alert").inner_text() or "reabrir" in pb.get_by_role("alert").inner_text()
-    assert pb.get_by_role("tab", name="Visão do gestor").count() == 0
+    assert pb.get_by_role("navigation", name=NAV).count() == 0
     ca.close(); cb.close()
 
 
@@ -311,23 +349,29 @@ def test_expired_server_side_token_signs_user_out_and_redirects(browser, stack):
     ctx.close()
 
 
-def test_mobile_layout_has_no_horizontal_scroll_and_views_are_keyboard_reachable(browser, stack):
+def test_mobile_layout_has_no_horizontal_scroll_and_areas_are_keyboard_reachable(browser, stack):
     ctx, page = premium_page(browser, stack, "mobile@example.com", mobile=True); page.goto(stack["ui"] + "/")
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
-    run_scan_ui(page)
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "manager view overflows on mobile"
-    page.get_by_role("tab", name="Visão técnica").click()
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "technical view overflows on mobile"
-    page.get_by_role("tab", name="Visão do gestor").click()
-    page.evaluate("document.activeElement && document.activeElement.blur()")
-    for _ in range(80):                                                                    # keyboard-only: reach and activate the technical tab
+    assert same_page_x(page)
+    page.get_by_label("URL").fill("https://site.example/"); page.get_by_role("button", name="Auditar").click()
+    page.wait_for_url(re.compile(r"/auditorias/"), timeout=30000)
+    report_nav(page, "Resumo").wait_for(timeout=30000)
+    assert same_page_x(page), "summary overflows on mobile"
+    for label, key in [("Plano", "plano"), ("Privacidade", "privacidade"), ("Evidências", "evidencias")]:
+        report_nav(page, label).click(); page.wait_for_url(re.compile(f"area={key}"))
+        assert same_page_x(page), f"{key} overflows on mobile: " + page.evaluate(WIDEST)
+    report_nav(page, "Resumo").click()
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")                         # deep in the page: the switcher stays at hand
+    assert report_nav(page, "Privacidade").is_visible()
+    page.evaluate("window.scrollTo(0, 0); document.activeElement && document.activeElement.blur()")
+    for _ in range(80):                                                                    # keyboard-only: reach and activate an area
         page.keyboard.press("Tab")
-        if page.evaluate("document.activeElement && document.activeElement.textContent === 'Visão técnica'"):
+        if page.evaluate("document.activeElement && document.activeElement.textContent.trim() === 'Privacidade'"):
             break
     else:
-        pytest.fail("technical view tab not reachable with Tab")
+        pytest.fail("privacy area not reachable with Tab")
     page.keyboard.press("Enter")
-    page.get_by_role("tab", name="Visão técnica", selected=True).wait_for()
+    page.wait_for_url(re.compile(r"area=privacidade"))
+    assert report_nav(page, "Privacidade").get_attribute("aria-current") == "page"
     ctx.close()
 
 
@@ -352,26 +396,58 @@ def test_exports_are_real_files_with_masked_content_and_no_formula_injection(bro
     import csv as csvmod, io
     ctx, page = premium_page(browser, stack, "exports@example.com"); page.goto(stack["ui"] + "/")
     run_scan_ui(page, "https://formula.example/")
-    page.get_by_role("tab", name="Visão técnica").click()
+    n_findings = findings_count(page)
+
+    def export(label):
+        page.get_by_role("button", name="Exportar", exact=True).click()
+        page.get_by_role("menuitem", name=label).click()
     with page.expect_download() as d:
-        page.get_by_role("button", name="Achados (CSV)").click()
+        export("Achados (CSV)")
     dl = d.value; raw = Path(dl.path()).read_bytes()
     assert dl.suggested_filename.endswith("-achados.csv") and raw.startswith(b"\xef\xbb\xbf")      # UTF-8 BOM for Excel
     text = raw.decode("utf-8-sig"); rows = list(csvmod.reader(io.StringIO(text), delimiter=";"))
     assert rows[0][:4] == ["id", "regra", "titulo", "estado"]                               # Portuguese header, ';' delimiter (pt-BR)
-    assert len(rows) - 1 == int(re.search(r"Achados: (\d+)", page.locator("main").inner_text()).group(1))
+    assert len(rows) - 1 == n_findings
     for row in rows:
         for cell in row:
             assert not re.match(r"^[=+\-@]", cell) or re.match(r"^[+-]?\d+([.,]\d+)?$", cell), f"formula-like cell: {cell!r}"
     assert any(c.startswith("'=") or c.startswith("'@") or c.startswith("'+") for row in rows for c in row), "hostile cells must be neutralised, not dropped"
     assert "Ferramentas continuaram" in text or "Comportamento" in text                    # accents/Portuguese intact
     with page.expect_download() as d2:
-        page.get_by_role("button", name="Evidências (CSV)").click()
+        export("Evidências (CSV)")
     ev = Path(d2.value.path()).read_bytes().decode("utf-8-sig")
     assert ev.splitlines()[0].split(";")[:3] == ['"id"', '"tipo"', '"fase"']
     with page.expect_download() as d3:
-        page.get_by_role("button", name="Exportar JSON").click()
+        export("Exportar JSON")
     data = json.loads(Path(d3.value.path()).read_text(encoding="utf-8"))
     assert data["contract_version"] == "1.0" and data["language"] == "pt-BR" and len(data["evidence"]) > 0
     assert "multa" not in json.dumps(data, ensure_ascii=False).lower().replace("nenhuma multa ou dano é estimado", "")
+    ctx.close()
+
+
+def test_demo_acceptance_on_phone_priority_copy_evidence_and_back(browser, stack):
+    """Mon's acceptance path, on a phone, on the clearly labelled simulated demo: top priority → copy → evidence → back."""
+    ctx = new_ctx(browser, stack, mobile=True)
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=stack["ui"])
+    page = ctx.new_page(); page.goto(stack["ui"] + "/demonstracao")
+    page.get_by_text("Em resumo").wait_for(timeout=30000)
+    assert "simulad" in page.locator("main").text_content().lower()                       # demo is labelled as simulated data
+    first = page.locator("li[id^='prio-']").first
+    assert "Uma compra pode estar sendo contada duas vezes" in first.text_content()        # plain-language title, no acronyms needed
+    assert same_page_x(page)
+    first.get_by_role("button", name=re.compile("Copiar orientação para a equipe")).click()
+    page.wait_for_timeout(300)
+    copied = page.evaluate("navigator.clipboard.readText()")
+    assert copied.startswith("DataTrust Audit · loja-exemplo.example")
+    for label in ["*Problema:*", "*Por que importa:*", "*O que fazer:*", "*Como confirmar:*", "*Evidência:*"]:
+        assert label in copied, label                                                       # works on its own in WhatsApp
+    y = page.evaluate("window.scrollY")
+    first.get_by_role("button", name="Ver evidência").click()
+    page.wait_for_url(re.compile(r"area=evidencias.*achado=F-\d+"))
+    opened = page.locator("li[id^='ev-F-'] [aria-expanded='true']")
+    assert opened.count() == 1 and opened.first.is_visible()
+    assert same_page_x(page)
+    page.get_by_role("button", name=re.compile("^Voltar para")).click()
+    page.get_by_text("Em resumo").wait_for(); page.wait_for_timeout(300)
+    assert abs(page.evaluate("window.scrollY") - y) < 5
     ctx.close()

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Purchase sent to two GA4 properties</title>
+<script src="/_hit.js"></script>
+<script>
+  // One purchase sent ONCE to each of two different GA4 properties (e.g. roll-up). Not a duplicate.
+  var p = '&cu=BRL&ep.transaction_id=T-2002&epn.value=10&pr1=' + encodeURIComponent('idSKU-2~nmMeia~pr10~qt1');
+  window.addEventListener('load', function () { __dt.ga4('G-STOREAAA11', 'purchase', p); __dt.ga4('G-ROLLUPBB22', 'purchase', p); });
+</script>
+</head><body><h1>Obrigado</h1><a href="/privacy">Privacy</a></body></html>

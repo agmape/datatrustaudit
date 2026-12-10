@@ -30,6 +30,8 @@ def test_fixture_golden(name, scanned):
         assert rid in rules, f"{rid} missing; got {sorted(rules)}"
     for rid in exp.get("rules_absent", []):
         assert rid not in rules, f"{rid} must not be reported (false positive)"
+    for rid, n in exp.get("rule_counts", {}).items():
+        assert sum(f["rule_id"] == rid for f in r["findings"]) == n, f"{rid} reported a different number of times"
     by_rule = {}
     for f in r["findings"]:
         by_rule.setdefault(f["rule_id"], f)

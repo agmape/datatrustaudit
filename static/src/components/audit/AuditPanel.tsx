@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -40,6 +40,7 @@ export default function AuditPanel({ onStateChange, onDone }: { onStateChange?: 
   const { language, s, t, formatDay } = useI18n();
   const { me, session, refreshMe } = useAuth();
   const loc = useLocation();
+  const navigate = useNavigate();
   const [url, setUrl] = useState(() => { const v = sessionStorage.getItem(PENDING_URL_KEY) || ''; sessionStorage.removeItem(PENDING_URL_KEY); return v; });
   const [deep, setDeep] = useState(false);
   const [maxPages, setMaxPages] = useState(5);
@@ -79,7 +80,11 @@ export default function AuditPanel({ onStateChange, onDone }: { onStateChange?: 
         : { url: target, consent_phases: consent, language };
       const data = await apiFetch<AuditReport>(deep ? '/api/audit/deep' : '/api/audit', { json: body, signal: ctrl.signal });
       if (!data.success) { setError({ code: data.error_code || 'UNKNOWN', message: errMsg(data.error_code || 'UNKNOWN', data.message || undefined) }); onStateChange?.(false); }
-      else { setReport(data); if (data.persisted) { void refreshMe(); onDone?.(); } }
+      else if (data.persisted && data.audit_id) {
+        // every saved report gets its own URL right away: reload, share and Back keep working
+        void refreshMe(); onDone?.();
+        navigate(`/auditorias/${data.audit_id}`, { state: { justSaved: true } });
+      } else setReport(data);
     } catch (e: any) {
       if (e instanceof ApiError) {
         if (e.code === 'AUTH_REQUIRED') setNeedAuth(true);

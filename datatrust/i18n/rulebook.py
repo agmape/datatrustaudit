@@ -443,14 +443,14 @@ RULES: Dict[str, Dict[str, Any]] = {
         "owner": "development",
         "pt": dict(
             title="O mesmo transaction_id foi enviado mais de uma vez",
-            found="Foram observados {times} envios de purchase com o mesmo transaction_id na mesma página.",
+            found="Foram observados {times} envios de purchase com o mesmo transaction_id para o mesmo destino do GA4 ({tid}), na mesma página e na mesma sessão de teste.",
             observed="Vimos as requisições repetidas.",
             possible="Receita e número de compras podem ficar duplicados nos relatórios.",
             ask="Disparar purchase uma única vez por transaction_id (inclusive ao recarregar a página de confirmação).",
             confirm="Recarregar a página de confirmação em ambiente de teste e verificar que não há novo purchase."),
         "en": dict(
             title="The same transaction_id was sent more than once",
-            found="{times} purchase hits with the same transaction_id were observed on the same page.",
+            found="{times} purchase hits with the same transaction_id were sent to the same GA4 destination ({tid}), on the same page and in the same test session.",
             observed="We saw the repeated requests.",
             possible="Revenue and purchase counts may be duplicated in reports.",
             ask="Fire purchase only once per transaction_id (including when reloading the confirmation page).",
