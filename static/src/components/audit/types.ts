@@ -168,6 +168,8 @@ export interface AuditReport {
   test_context?: Record<string, unknown> | null;
   visibility?: Visibility;
   i18n?: { untranslated: string[]; fallback: boolean };
+  /** Clearly labelled demonstration built from a simulated site (never a real audit). */
+  demo?: boolean;
 }
 
 export interface Citation {

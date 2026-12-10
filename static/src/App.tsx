@@ -13,6 +13,7 @@ import AuditView from "./pages/AuditView";
 import SettingsPage from "./pages/Settings";
 import AdminPage from "./pages/Admin";
 import NotFound from "./pages/NotFound";
+import Demo from "./pages/Demo";
 
 // Legacy URLs keep working: /settings -> /configuracoes, /audit/:id -> /auditorias/:id
 const LegacyAudit = () => { const { pathname } = useLocation(); return <Navigate to={pathname.replace('/audit/', '/auditorias/')} replace />; };
@@ -27,6 +28,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/demonstracao" element={<Demo />} />
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/app" element={<ProtectedRoute><AppHome /></ProtectedRoute>} />
