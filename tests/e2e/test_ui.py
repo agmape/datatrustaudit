@@ -150,8 +150,8 @@ def report_nav(page, label="Resumo do gestor", nav=NAV):
 
 
 def run_scan_ui(page, url="https://site.example/"):
-    page.get_by_label("URL").fill(url)
-    page.get_by_role("button", name="Auditar").click()
+    page.get_by_label("Endereço do site").fill(url)
+    page.get_by_role("button", name="Analisar meu site").click()
     page.wait_for_url(re.compile(r"/auditorias/[0-9a-f-]{36}"), timeout=30000)      # every saved report gets its own URL
     report_nav(page).first.wait_for(timeout=30000)
 
@@ -173,9 +173,9 @@ def same_page_x(page):
 def test_anonymous_visitor_sees_free_account_cta_and_cannot_run_analyses(browser, stack):
     ctx = new_ctx(browser, stack); page = ctx.new_page(); page.goto(stack["ui"] + "/")
     assert page.locator("html").get_attribute("lang") == "pt-BR"
-    assert page.get_by_role("navigation", name="Principal").get_by_role("link", name="Entrar").is_visible()
-    page.get_by_label("URL").fill("https://site.example/")
-    page.get_by_role("button", name="Auditar").click()
+    assert page.get_by_role("banner").get_by_role("link", name="Entrar", exact=True).is_visible()
+    page.get_by_label("Endereço do site").fill("https://site.example/")
+    page.get_by_role("button", name="Analisar meu site").click()
     page.get_by_text("Criar conta grátis (sem cartão)").first.wait_for(timeout=10000)
     assert page.get_by_role("navigation", name=NAV).count() == 0
     ctx.close()
@@ -260,8 +260,8 @@ def test_login_form_errors_and_success_with_mocked_supabase(browser, stack):
     page.get_by_label("E-mail").fill("login@example.com"); page.get_by_label("Senha").fill("correct-horse-1")
     page.get_by_role("button", name="Entrar", exact=True).click()
     page.wait_for_url(re.compile(r"/app$"), timeout=15000)
-    page.get_by_text("Minhas auditorias").first.wait_for()
-    page.locator("main").get_by_text("Free", exact=True).first.wait_for(timeout=15000)
+    page.get_by_role("heading", name="Visão geral", level=1).wait_for()
+    page.get_by_text("Free", exact=True).first.wait_for(timeout=15000)                      # plan shown in the panel frame
     ctx.close()
 
 
@@ -289,8 +289,8 @@ def test_free_user_flow_quota_visibility_history_reopen_and_daily_limit(browser,
     report_nav(page).wait_for()
     page.goto(stack["ui"] + "/app")
     page.get_by_text(re.compile(r"1 de 3 análises neste mês")).first.wait_for(timeout=15000)   # reopen/language did not consume
-    page.get_by_label("URL").fill("https://site.example/")
-    page.get_by_role("button", name="Auditar").click()
+    page.get_by_label("Endereço do site").fill("https://site.example/")
+    page.get_by_role("button", name="Analisar meu site").click()
     page.get_by_text(re.compile(r"permite 1 análise por dia")).first.wait_for(timeout=15000)
     ctx.close()
 
@@ -352,7 +352,7 @@ def test_expired_server_side_token_signs_user_out_and_redirects(browser, stack):
 def test_mobile_layout_has_no_horizontal_scroll_and_areas_are_keyboard_reachable(browser, stack):
     ctx, page = premium_page(browser, stack, "mobile@example.com", mobile=True); page.goto(stack["ui"] + "/")
     assert same_page_x(page)
-    page.get_by_label("URL").fill("https://site.example/"); page.get_by_role("button", name="Auditar").click()
+    page.get_by_label("Endereço do site").fill("https://site.example/"); page.get_by_role("button", name="Analisar meu site").click()
     page.wait_for_url(re.compile(r"/auditorias/"), timeout=30000)
     report_nav(page, "Resumo").wait_for(timeout=30000)
     assert same_page_x(page), "summary overflows on mobile"

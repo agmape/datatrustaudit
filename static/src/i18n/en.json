@@ -27,7 +27,8 @@
     "label": "Theme",
     "dark": "Dark",
     "light": "Light",
-    "executive": "Executive"
+    "executive": "Executive",
+    "system": "Automatic (system)"
   },
   "audit": {
     "error_boundary_title": "Unable to display this screen",
@@ -456,7 +457,9 @@
       "export_xlsx_pdf": "Excel and PDF export",
       "gtm_import": "GTM container import",
       "comparison": "Comparison between audits",
-      "integrations": "GTM/GA4 integrations"
+      "integrations": "GTM/GA4 integrations",
+      "team_seats": "Team seats",
+      "billing": "Built-in billing"
     },
     "admin": "Administrator"
   },
@@ -778,5 +781,519 @@
     "allRecords": "See all records",
     "moreQuestionsOne": "See 1 point to confirm in the action plan",
     "morePrioritiesOne": "See the full action plan (+1 item)"
+  },
+  "ui": {
+    "skip": "Skip to the analysis",
+    "skipContent": "Skip to content",
+    "nav": {
+      "main": "Main navigation",
+      "app": "Panel navigation",
+      "menu": "Menu",
+      "openMenu": "Open menu",
+      "product": "Product",
+      "how": "How it works",
+      "features": "Features",
+      "demo": "Demo",
+      "openPanel": "Open panel",
+      "overview": "Overview",
+      "diagnostics": "Audits and diagnostics",
+      "plan": "Action plan",
+      "history": "History and reports",
+      "integrations": "Integrations",
+      "settings": "Settings",
+      "admin": "Administration"
+    },
+    "hero": {
+      "eyebrow": "Tag, cookie and consent audit",
+      "title": "Understand what your site is measuring.",
+      "titleShort": "Understand what your site is measuring",
+      "sub": "Check tags, cookies and consent in a real browser. See the evidence and know what needs attention in your marketing measurement.",
+      "cta": "Analyse my site",
+      "demo": "See the demo",
+      "demoNote": "Simulated store, no sign-in, no analysis used."
+    },
+    "form": {
+      "label": "Site address",
+      "invalid": "Enter a valid address, such as shop.com or https://www.shop.com/page.",
+      "running": "Analysing…",
+      "options": "Analysis options",
+      "locked": "Not included in your plan",
+      "hintVisitor": "Analyses require an account. The free account needs no card, and the address you typed is kept while you sign in.",
+      "hintSignedIn": "Each analysis uses one unit of your plan. Every finding points to the collected evidence.",
+      "authExplain": "Create the free account or sign in. You will come back to this page with the address filled in; the analysis only starts when you click.",
+      "restored": "We kept the address you typed. Click Analyse my site to start."
+    },
+    "flow": {
+      "badge": "Illustration · not a real audit",
+      "caption": "Illustration of what the audit checks. No real data is shown here.",
+      "scenarios": "Consent scenarios",
+      "scenario": {
+        "baseline": "No interaction",
+        "reject": "Reject",
+        "accept": "Accept"
+      },
+      "pause": "Pause animation",
+      "play": "Resume animation",
+      "select": "Show explanation",
+      "flagExample": "Example finding: a send observed after the visitor rejected.",
+      "legend": {
+        "flow": "Observed send",
+        "blocked": "No send expected",
+        "flag": "Needs attention"
+      },
+      "node": {
+        "site": {
+          "short": "Your site",
+          "title": "Your site, opened in a real browser",
+          "text": "The page loads as a new visitor would see it. We record network requests, cookies, storage and the dataLayer."
+        },
+        "tags": {
+          "short": "Tags and events",
+          "title": "Tags, pixels and events",
+          "text": "We identify tools such as tag managers, Google Analytics and Meta, their IDs and the events sent, always with the evidence of where they were seen."
+        },
+        "consent": {
+          "short": "Consent",
+          "title": "Consent control",
+          "text": "We test three isolated contexts: no interaction, after Reject and after Accept. If the click cannot be confirmed, we say it was not verified."
+        },
+        "analytics": {
+          "short": "Analytics",
+          "title": "Destination: analytics",
+          "text": "We see the send leaving the browser. That does not prove the platform received, processed or attributed the data."
+        },
+        "ads": {
+          "short": "Media and ads",
+          "title": "Destination: media and ads",
+          "text": "Ad pixels usually depend on consent. We compare what is sent in each scenario."
+        },
+        "others": {
+          "short": "Other third parties",
+          "title": "Other third-party destinations",
+          "text": "Third-party domains receiving requests. A send after Reject becomes a technical finding to review, not a legal conclusion."
+        }
+      }
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "A real visit, recorded from start to finish",
+      "sub": "The analysis takes a few minutes. The result is reported only when it ends, with what could and could not be verified.",
+      "step": "Step {n}",
+      "s": {
+        "open": {
+          "t": "We open the page",
+          "d": "In a real browser, as a new visitor, after checking that the address is public."
+        },
+        "collect": {
+          "t": "We collect evidence",
+          "d": "Network requests, cookies, storage, dataLayer and gtag and fbq calls."
+        },
+        "consent": {
+          "t": "We test consent",
+          "d": "No interaction, after Reject and after Accept, each in a clean context."
+        },
+        "organize": {
+          "t": "We organise the results",
+          "d": "Each finding comes with evidence, the next action and how to verify after the fix."
+        }
+      }
+    },
+    "ben": {
+      "eyebrow": "Features",
+      "title": "What you get from each analysis",
+      "seeInDemo": "See it in the demo",
+      "b": {
+        "firing": {
+          "t": "Know what actually fires",
+          "d": "Installed tools, their IDs and whether they sent data during this visit. Code present and observed send are shown separately."
+        },
+        "consent": {
+          "t": "See consent in three scenarios",
+          "d": "What happens before the choice, after Reject and after Accept, with the cookies and sends of each context."
+        },
+        "plan": {
+          "t": "Know what to ask your team",
+          "d": "Up to three priorities in plain language, with ready-to-send text and how to confirm the fix."
+        }
+      }
+    },
+    "example": {
+      "eyebrow": "Diagnosis example",
+      "heading": "Manager language, with the evidence one click away",
+      "sub": "Each finding answers what was observed, why it may matter, what to do and how to verify. Technical details stay available for the team.",
+      "points": {
+        "a": "A limited observation becomes a question for the team, not a certainty.",
+        "b": "The source, time and scope of the evidence are recorded.",
+        "c": "What could not be tested appears as not verified."
+      },
+      "badge": "Illustrative example",
+      "category": "Events",
+      "title": "An event appeared more than once in this session.",
+      "l": {
+        "observed": "What was observed",
+        "why": "Why it may matter",
+        "evidence": "Available evidence",
+        "next": "Next action",
+        "verify": "How to verify afterwards"
+      },
+      "v": {
+        "observed": "The page view event was sent twice to the same destination in a single page load.",
+        "why": "This may indicate duplication and inflate visits. Confirm the firing and its conditions before concluding.",
+        "evidence": "Two collection requests recorded in the no-interaction context.",
+        "next": "Review the related triggers in the tag manager.",
+        "verify": "Open the page in debug mode and confirm a single send."
+      },
+      "tech": "See technical details",
+      "techSeen": "seen {n} times",
+      "techCond": "condition: no-interaction context · Chromium browser · one page load"
+    },
+    "states": {
+      "problem": "Problem observed",
+      "confirm": "To confirm",
+      "notObserved": "Not observed in this run",
+      "notVerified": "Not verified",
+      "blocked": "Access blocked",
+      "ok": "Check completed",
+      "info": "Informational",
+      "d": {
+        "problem": "There is direct evidence.",
+        "confirm": "Limited observation; needs confirmation.",
+        "notObserved": "Not appearing now does not prove it does not exist.",
+        "notVerified": "Could not be tested.",
+        "blocked": "The site or a dependency prevented the test.",
+        "ok": "Tested, no problem observed."
+      },
+      "errorNote": "This is an error loading the data, not an audit result."
+    },
+    "lim": {
+      "eyebrow": "Evidence and limits",
+      "title": "What is verified and what is left out",
+      "sub": "Data reliability, audit coverage and legal compliance are different things. We show each one separately.",
+      "checked": {
+        "t": "Verified with evidence",
+        "a": "Tools loaded and sends observed",
+        "b": "Cookies created in each scenario",
+        "c": "GA4 events and dataLayer, gtag and fbq calls",
+        "d": "Consent Mode order and possible personal data in sends"
+      },
+      "not": {
+        "t": "Out of reach",
+        "a": "Internal configuration of GA4, the tag manager and accounts",
+        "b": "Server-side sends, such as Conversions API",
+        "c": "Pages behind login, cart and steps after clicks",
+        "d": "Whether the platform received or attributed the conversion"
+      },
+      "read": {
+        "t": "How to read each result"
+      },
+      "legal": "Privacy indicators are technical findings. DataTrust does not issue LGPD/GDPR compliance certification or legal conclusions; those require an analysis of purpose and legal basis."
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Frequently asked questions",
+      "q": {
+        "what": "What exactly is analysed?",
+        "login": "Why do I need an account?",
+        "demo": "Does the demo use a real site?",
+        "legal": "Does the result guarantee LGPD compliance?",
+        "access": "Do I need to grant access to my accounts?",
+        "data": "What happens to the collected data?"
+      },
+      "a": {
+        "what": "The page you enter (or a few pages, depending on the plan), opened as a new visitor. We record tools, sends, cookies, events and consent behaviour in three scenarios.",
+        "login": "The account keeps your history and applies the plan limits. The free account needs no card.",
+        "demo": "No. It is a simulated store, analysed by the same engine. It uses no analyses and does not enter your history.",
+        "legal": "No. We show technical findings that may require an analysis of purpose and legal basis by your legal or privacy lead.",
+        "access": "No. The analysis observes the public site. This version does not connect to Google, Meta or other platform accounts.",
+        "data": "Cookie values and possible personal data are masked in the report. The report stays in your history until you delete it."
+      }
+    },
+    "cta": {
+      "title": "Start with the page that matters most",
+      "sub": "A product page, checkout or the home page. In a few minutes you know what was observed and what to ask your team."
+    },
+    "footer": {
+      "nav": "Footer"
+    },
+    "demo": {
+      "badge": "Demo · simulated store"
+    },
+    "auth": {
+      "pending": "After signing in you come back with {url} filled in."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The address may have changed or may not exist.",
+      "home": "Go to home"
+    },
+    "run": {
+      "eyebrow": "Current audit",
+      "indicator": "Audit running",
+      "progressLabel": "Audit progress",
+      "phase": {
+        "idle": "No audit",
+        "starting": "Sending request",
+        "sent": "Request sent",
+        "running": "Running",
+        "reconciling": "Checking the server",
+        "connection_lost": "Lost connection to the status",
+        "completed": "Completed",
+        "partial": "Partially completed",
+        "failed": "Failed",
+        "quota": "Plan limit",
+        "need_auth": "Sign in to continue"
+      },
+      "explain": {
+        "starting": "Sending the request to the server.",
+        "sent": "Request sent. Waiting for the server to confirm it registered the audit.",
+        "running": "The server registered the audit and is analysing the site. The result is reported at the end; you can use the panel meanwhile.",
+        "reconciling": "We found an audit started in this browser and are checking its state on the server.",
+        "connection_lost": "We cannot reach the server right now. This does not mean the audit failed: it may still be running on the server. We will try again automatically.",
+        "completed": "The audit finished and the report was saved to your history.",
+        "partial": "The audit finished, but some checks could not be done. The report shows what was not verified."
+      },
+      "event": {
+        "sent": "Request sent",
+        "registered": "Server registered the audit",
+        "checked_running": "Server confirmed: running",
+        "result": "Result received",
+        "connection_lost": "No response from the server",
+        "reconnected": "Connection restored",
+        "failed": "Server reported a failure",
+        "not_found": "Audit not found",
+        "gave_up": "Status checks stopped"
+      },
+      "reference": "Reference",
+      "referencePending": "awaiting confirmation",
+      "lastEvent": "Last event received",
+      "elapsed": "Time elapsed",
+      "startedAt": "Started at",
+      "includesTitle": "What this run includes",
+      "inc": {
+        "single": "One page",
+        "deep": "Up to {n} pages",
+        "browser": "Real browser, as a new visitor",
+        "consent": "Consent tests: no interaction, reject and accept",
+        "noConsent": "No consent tests",
+        "organize": "Findings organised with evidence"
+      },
+      "noPercent": "The server does not report steps or a percentage during the analysis, so we do not show one. Elapsed time does not indicate how much is left.",
+      "openReport": "Open report",
+      "checkAgain": "Check now",
+      "seeHistory": "See history",
+      "dismiss": "Dismiss",
+      "notFound": "We could not find this audit on the server. It may not have started; check your history before trying again."
+    },
+    "shell": {
+      "quota": "{used} of {limit} analyses this period"
+    },
+    "settings": {
+      "desc": "Account, language, theme and plans."
+    },
+    "admin": {
+      "desc": "Tools for authorised profiles. Every action is checked on the server."
+    },
+    "report": {
+      "title": "Audit report"
+    },
+    "picker": {
+      "label": "Audit"
+    },
+    "who": {
+      "measurement": "Media and measurement",
+      "dev": "Site development",
+      "privacy": "Privacy or legal"
+    },
+    "phase": {
+      "static": "source code",
+      "baseline": "no interaction",
+      "reject": "after reject",
+      "accept": "after accept"
+    },
+    "cat": {
+      "tracking": "Tracking",
+      "consent": "Consent",
+      "events": "Events",
+      "privacy": "Personal data",
+      "implementation": "Implementation",
+      "policy": "Policies and notices",
+      "scan": "Analysis coverage",
+      "other": "Other"
+    },
+    "chart": {
+      "legend": "Legend",
+      "total": "Total"
+    },
+    "ind": {
+      "about": "About the {name} indicator",
+      "period": "Period",
+      "source": "Source",
+      "empty": "No data available",
+      "lastAudit": "Audit of {date}",
+      "sourceAudit": "saved report of {site}",
+      "sourceAccount": "your account (server)",
+      "action": {
+        "l": "Need action",
+        "d": "Problems observed with direct evidence, grouped by type. It is not a quality score."
+      },
+      "confirm": {
+        "l": "To confirm",
+        "d": "Limited observations that need team confirmation before becoming a task."
+      },
+      "coverage": {
+        "l": "Scenarios tested",
+        "suffix": "of 3 · {pages}/{total} pages",
+        "d": "How many of the three contexts (no interaction, reject, accept) were actually tested, and how many pages loaded. It measures audit coverage, not data quality."
+      },
+      "usage": {
+        "l": "Analyses used",
+        "of": "of {n}",
+        "period": "{start} to {end}",
+        "d": "Analyses used in the current period of your plan, as reported by the server."
+      }
+    },
+    "overview": {
+      "desc": "A summary of the latest completed audit and the next steps.",
+      "basedOn": "Latest completed audit: {site}, on {date}.",
+      "indicators": "Indicators",
+      "summaryEyebrow": "In short",
+      "nextSteps": "Next steps, by priority",
+      "nextChecks": "Points to confirm with the team",
+      "who": "Who does it: {who}",
+      "openPlan": "Open action plan",
+      "openReport": "See full report",
+      "byCategory": "Findings by category",
+      "byCategoryNote": "Count of findings in this audit. Click a category to filter.",
+      "seeAll": "See all",
+      "noFindings": "No findings in this audit.",
+      "emptyTitle": "No audits yet",
+      "emptyText": "Enter a page address above to run the first analysis, or see the demo to get to know the report.",
+      "noReportTitle": "No completed audit with a report",
+      "noReportText": "The audits in your history did not finish with a result. See the details in the history."
+    },
+    "diag": {
+      "desc": "All findings of an audit, with filters and details on demand.",
+      "byState": "Filter by state",
+      "search": "Search by title, tool or ID",
+      "filters": "Filters",
+      "category": "Category",
+      "severity": "Severity",
+      "sort": "Sort by",
+      "sortBy": {
+        "prioridade": "Priority",
+        "severidade": "Severity",
+        "categoria": "Category"
+      },
+      "clear": "Clear filters",
+      "showing": "{n} of {total} findings",
+      "more": "Show {n} more",
+      "noMatch": "No findings match these filters",
+      "noMatchHint": "Adjust or clear the filters.",
+      "noneHint": "No findings does not prove there are no problems outside what was tested. See the coverage in the report.",
+      "empty": "Once an audit finishes with a report, its findings appear here.",
+      "wantedMissing": "The audit in the link is not available to your account or has no report. Showing the latest one.",
+      "observed": "What was observed",
+      "why": "Why it may matter",
+      "evidence": "Available evidence",
+      "evidenceSummary": "{n} record(s) in context: {phases}. First record at {when}.",
+      "noEvidence": "No evidence record is linked to this finding.",
+      "pages": "Pages",
+      "next": "Next action",
+      "verify": "How to verify after the fix",
+      "limits": "Limitations",
+      "notLegal": "Technical context, not legal advice.",
+      "tech": "See technical details",
+      "confidence": "confidence",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "linkCopiedHint": "It only opens for someone with access to this account.",
+      "inReport": "Open in the report"
+    },
+    "plan": {
+      "desc": "Tasks derived from the findings, with what to do, why and how to validate.",
+      "persistNote": "Owner and task status are not saved in this version yet. Marking something done would not prove the fix either: after fixing, revalidate with a new audit.",
+      "actionsTitle": "Actions ({n})",
+      "why": "Why:",
+      "validate": "How to validate",
+      "origin": "See originating finding ({id})",
+      "occurrences": "{n} occurrences",
+      "onlyQuestions": "There are points to confirm below.",
+      "empty": "The action plan appears after the first completed audit.",
+      "revalidate": "Revalidate with a new audit",
+      "revalidateTitle": "Start a new audit?",
+      "revalidateText": "We will analyse {site} again with the same settings. This uses one analysis of your plan.",
+      "revalidateConfirm": "Start audit"
+    },
+    "hist": {
+      "desc": "Past audits, reports and comparison between runs with the same scope.",
+      "emptyText": "The audits you run are kept here.",
+      "site": "Site",
+      "select": "Select to compare",
+      "selectRow": "Select {site} to compare",
+      "pickTwo": "Select two audits of the same site to compare.",
+      "readyCompare": "Ready to compare.",
+      "notSameScope": "These two do not share the same address and mode.",
+      "compare": "Compare",
+      "compareLocked": "Comparison is not included in the plans yet; today it is available to administrators only.",
+      "runningNote": "Running on the server",
+      "noReport": "No report",
+      "deleteText": "The audit of {site} ({date}) will be deleted. Deleting does not refund the analysis used.",
+      "exportNote": "To export, open a report and use Export: the files include site, date, coverage and limitations."
+    },
+    "cmp": {
+      "title": "Compare audits",
+      "desc": "What appeared, disappeared or remains between two runs with the same scope.",
+      "lockedTitle": "Comparison not available on your plan",
+      "missing": "One of the audits is not available to your account.",
+      "notComparable": "These runs are not comparable",
+      "notComparableNote": "We do not show improvement or decline when the collections do not share the same scope.",
+      "r": {
+        "scope": "Different address or mode.",
+        "runtime": "One of the runs could not use the full browser.",
+        "consent": "The consent scenarios tested are different.",
+        "visibility": "Plan visibility was different in each run."
+      },
+      "appeared": "Appeared",
+      "gone": "No longer appeared",
+      "kept": "Remains",
+      "unverified": "Still not verified",
+      "none": "Nothing in this group.",
+      "goneNote": "Something that no longer appeared in this run does not prove it was fixed in every situation; confirm with the test described in the finding."
+    },
+    "int": {
+      "desc": "Technology detected on the site is different from an account connected by authorisation.",
+      "detected": "Detected on the site",
+      "detectedNote": "Found by the audit on the public site. It does not mean access to the accounts.",
+      "firing": "Send observed in this audit",
+      "notFiring": "Code present, send not observed",
+      "firingUnknown": "Send not verified",
+      "notReceived": "A tag found does not prove that the platform received or attributed the conversion.",
+      "noAudit": "After the first audit, the detected technologies appear here.",
+      "noneDetected": "No measurement technology detected",
+      "noneDetectedNote": "Not being observed in this run does not prove the technology is absent from the site.",
+      "connected": "Connected accounts",
+      "connectedNote": "Authorised connections with platforms (for example Google or Meta).",
+      "noneAvailable": "Not available in this version yet",
+      "noneAvailableText": "DataTrust only analyses the public site. No account is connected and no access is requested.",
+      "legend": "When connections exist, the states will be",
+      "state": {
+        "active": {
+          "t": "Active",
+          "d": "Authorised and responding."
+        },
+        "expired": {
+          "t": "Expired",
+          "d": "The authorisation expired and needs renewing."
+        },
+        "unavailable": {
+          "t": "Unavailable",
+          "d": "The platform did not respond."
+        },
+        "notConfigured": {
+          "t": "Not configured",
+          "d": "No authorisation was made."
+        }
+      }
+    }
   }
 }
