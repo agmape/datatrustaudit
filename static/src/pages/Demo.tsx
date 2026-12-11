@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, FlaskConical } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 import AuditErrorBoundary from '@/components/AuditErrorBoundary';
 import ReportView from '@/components/audit/ReportView';
+import { LoadingBlock } from '@/components/app/States';
 import type { AuditReport } from '@/components/audit/types';
 import { useI18n } from '@/context/I18nContext';
 
@@ -14,7 +15,7 @@ const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   es: () => import('@/demo/demo-report.es.json'),
 };
 
-/** /demonstracao — public, clearly labelled demonstration of the report (simulated site, no login). */
+/** /demonstracao — public, clearly labelled demonstration (simulated site, no login, no audit consumed, never in history). */
 export default function Demo() {
   const { language, t } = useI18n();
   const [report, setReport] = useState<AuditReport | null>(null);
@@ -25,11 +26,16 @@ export default function Demo() {
   }, [language]);
   useEffect(() => { document.title = `${t('r2.demoTitle')} · DataTrust Audit`; return () => { document.title = 'DataTrust Audit'; }; }, [t]);
   return (
-    <div className="dt-page min-h-screen font-sans"><AppHeader />
-      <main className="container mx-auto space-y-4 px-3 py-4 sm:px-4 sm:py-8">
-        <Link to="/" className="text-sm underline dt-text-muted">← DataTrust Audit</Link>
-        {!report ? <p className="flex items-center gap-2 dt-text-muted" role="status"><Loader2 className="h-4 w-4 animate-spin" />{t('common.loading')}</p>
-          : <AuditErrorBoundary><ReportView r={report} /></AuditErrorBoundary>}
+    <div className="ui-page font-sans"><AppHeader />
+      <main className="mx-auto max-w-7xl space-y-5 px-3 py-6 sm:px-6 sm:py-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ui-muted hover:text-ui-text"><ArrowLeft className="h-4 w-4" aria-hidden />DataTrust Audit</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="ui-badge ui-badge-cyan"><FlaskConical className="h-3.5 w-3.5" aria-hidden />{t('ui.demo.badge')}</span>
+            <Link to="/#analisar" className="ui-btn ui-btn-primary ui-btn-sm">{t('ui.hero.cta')}</Link>
+          </div>
+        </div>
+        {!report ? <LoadingBlock rows={4} /> : <AuditErrorBoundary><ReportView r={report} /></AuditErrorBoundary>}
       </main>
     </div>
   );

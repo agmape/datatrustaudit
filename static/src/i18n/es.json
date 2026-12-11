@@ -27,7 +27,8 @@
     "label": "Tema",
     "dark": "Oscuro",
     "light": "Claro",
-    "executive": "Ejecutivo"
+    "executive": "Ejecutivo",
+    "system": "Automático (sistema)"
   },
   "audit": {
     "error_boundary_title": "No se pudo mostrar esta pantalla",
@@ -456,7 +457,9 @@
       "export_xlsx_pdf": "Exportación a Excel y PDF",
       "gtm_import": "Importación del contenedor de GTM",
       "comparison": "Comparación entre auditorías",
-      "integrations": "Integraciones con GTM/GA4"
+      "integrations": "Integraciones con GTM/GA4",
+      "team_seats": "Puestos para el equipo",
+      "billing": "Facturación integrada"
     },
     "admin": "Administrador"
   },
@@ -778,5 +781,519 @@
     "allRecords": "Ver todos los registros",
     "moreQuestionsOne": "Ver 1 punto por confirmar en el plan de acción",
     "morePrioritiesOne": "Ver el plan de acción completo (+1 elemento)"
+  },
+  "ui": {
+    "skip": "Ir al análisis",
+    "skipContent": "Ir al contenido",
+    "nav": {
+      "main": "Navegación principal",
+      "app": "Navegación del panel",
+      "menu": "Menú",
+      "openMenu": "Abrir menú",
+      "product": "Producto",
+      "how": "Cómo funciona",
+      "features": "Recursos",
+      "demo": "Demostración",
+      "openPanel": "Abrir panel",
+      "overview": "Resumen",
+      "diagnostics": "Auditorías y diagnósticos",
+      "plan": "Plan de acción",
+      "history": "Historial e informes",
+      "integrations": "Integraciones",
+      "settings": "Configuración",
+      "admin": "Administración"
+    },
+    "hero": {
+      "eyebrow": "Auditoría de etiquetas, cookies y consentimiento",
+      "title": "Entienda lo que su sitio está midiendo.",
+      "titleShort": "Entienda lo que su sitio está midiendo",
+      "sub": "Verifique etiquetas, cookies y consentimiento en un navegador real. Vea las evidencias y sepa qué necesita atención en la medición de su marketing.",
+      "cta": "Analizar mi sitio",
+      "demo": "Ver demostración",
+      "demoNote": "Tienda simulada, sin iniciar sesión y sin gastar análisis."
+    },
+    "form": {
+      "label": "Dirección del sitio",
+      "invalid": "Indique una dirección válida, como tienda.com o https://www.tienda.com/pagina.",
+      "running": "Analizando…",
+      "options": "Opciones del análisis",
+      "locked": "No incluido en su plan",
+      "hintVisitor": "El análisis requiere una cuenta. La cuenta gratuita no pide tarjeta y la dirección escrita se guarda mientras inicia sesión.",
+      "hintSignedIn": "Cada análisis usa una unidad de su plan. Cada hallazgo apunta a la evidencia recogida.",
+      "authExplain": "Cree la cuenta gratuita o inicie sesión. Volverá a esta página con la dirección completada; el análisis solo empieza cuando haga clic.",
+      "restored": "Recuperamos la dirección que escribió. Haga clic en Analizar mi sitio para empezar."
+    },
+    "flow": {
+      "badge": "Ilustración · no es una auditoría real",
+      "caption": "Ilustración de lo que verifica la auditoría. Aquí no se muestran datos reales.",
+      "scenarios": "Escenarios de consentimiento",
+      "scenario": {
+        "baseline": "Sin interacción",
+        "reject": "Rechazar",
+        "accept": "Aceptar"
+      },
+      "pause": "Pausar animación",
+      "play": "Reanudar animación",
+      "select": "Mostrar explicación",
+      "flagExample": "Ejemplo de hallazgo: un envío observado después de que el visitante rechazara.",
+      "legend": {
+        "flow": "Envío observado",
+        "blocked": "Sin envío esperado",
+        "flag": "Requiere atención"
+      },
+      "node": {
+        "site": {
+          "short": "Su sitio",
+          "title": "Su sitio, abierto en un navegador real",
+          "text": "La página se carga como la vería un visitante nuevo. Registramos solicitudes de red, cookies, almacenamiento y el dataLayer."
+        },
+        "tags": {
+          "short": "Etiquetas y eventos",
+          "title": "Etiquetas, píxeles y eventos",
+          "text": "Identificamos herramientas como gestores de etiquetas, Google Analytics y Meta, sus ID y los eventos enviados, siempre con la evidencia de dónde se vieron."
+        },
+        "consent": {
+          "short": "Consentimiento",
+          "title": "Control de consentimiento",
+          "text": "Probamos tres contextos aislados: sin interacción, después de Rechazar y después de Aceptar. Si no se puede confirmar el clic, decimos que no se verificó."
+        },
+        "analytics": {
+          "short": "Analítica",
+          "title": "Destino: analítica",
+          "text": "Vemos el envío saliendo del navegador. Eso no prueba que la plataforma recibió, procesó o atribuyó el dato."
+        },
+        "ads": {
+          "short": "Medios y anuncios",
+          "title": "Destino: medios y anuncios",
+          "text": "Los píxeles de anuncios suelen depender del consentimiento. Comparamos lo que se envía en cada escenario."
+        },
+        "others": {
+          "short": "Otros terceros",
+          "title": "Otros destinos de terceros",
+          "text": "Dominios de terceros que reciben solicitudes. Un envío después de Rechazar se convierte en un hallazgo técnico para revisar, no en una conclusión jurídica."
+        }
+      }
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "Una visita real, registrada de principio a fin",
+      "sub": "El análisis tarda pocos minutos. El resultado se informa solo al terminar, con lo que se pudo y no se pudo verificar.",
+      "step": "Paso {n}",
+      "s": {
+        "open": {
+          "t": "Abrimos la página",
+          "d": "En un navegador real, como un visitante nuevo, después de validar que la dirección es pública."
+        },
+        "collect": {
+          "t": "Recogemos evidencias",
+          "d": "Solicitudes de red, cookies, almacenamiento, dataLayer y llamadas de gtag y fbq."
+        },
+        "consent": {
+          "t": "Probamos el consentimiento",
+          "d": "Sin interacción, después de Rechazar y después de Aceptar, cada uno en un contexto limpio."
+        },
+        "organize": {
+          "t": "Organizamos los resultados",
+          "d": "Cada hallazgo trae la evidencia, la próxima acción y cómo verificar después de la corrección."
+        }
+      }
+    },
+    "ben": {
+      "eyebrow": "Recursos",
+      "title": "Lo que obtiene de cada análisis",
+      "seeInDemo": "Ver en la demostración",
+      "b": {
+        "firing": {
+          "t": "Sepa qué se dispara de verdad",
+          "d": "Herramientas instaladas, sus ID y si enviaron datos en esta visita. Código presente y envío observado se muestran por separado."
+        },
+        "consent": {
+          "t": "Vea el consentimiento en tres escenarios",
+          "d": "Lo que ocurre antes de la elección, después de Rechazar y después de Aceptar, con cookies y envíos de cada contexto."
+        },
+        "plan": {
+          "t": "Sepa qué pedir a su equipo",
+          "d": "Hasta tres prioridades en lenguaje sencillo, con el texto listo para enviar y cómo confirmar la corrección."
+        }
+      }
+    },
+    "example": {
+      "eyebrow": "Ejemplo de diagnóstico",
+      "heading": "Lenguaje de gestor, con la evidencia a un clic",
+      "sub": "Cada hallazgo responde qué se observó, por qué puede importar, qué hacer y cómo verificar. Los detalles técnicos quedan disponibles para el equipo.",
+      "points": {
+        "a": "Una observación limitada se convierte en pregunta para el equipo, no en certeza.",
+        "b": "El origen, el momento y el alcance de la evidencia quedan registrados.",
+        "c": "Lo que no se pudo probar aparece como no verificado."
+      },
+      "badge": "Ejemplo ilustrativo",
+      "category": "Eventos",
+      "title": "Un evento apareció más de una vez en esta sesión.",
+      "l": {
+        "observed": "Qué se observó",
+        "why": "Por qué puede importar",
+        "evidence": "Evidencia disponible",
+        "next": "Próxima acción",
+        "verify": "Cómo verificar después"
+      },
+      "v": {
+        "observed": "El evento de vista de página se envió dos veces al mismo destino en una única carga de la página.",
+        "why": "Puede indicar duplicidad e inflar visitas. Confirme el disparo y sus condiciones antes de concluir.",
+        "evidence": "Dos solicitudes de recogida registradas en el contexto sin interacción.",
+        "next": "Revise los activadores relacionados en el gestor de etiquetas.",
+        "verify": "Abra la página en modo de depuración y confirme un único envío."
+      },
+      "tech": "Ver detalles técnicos",
+      "techSeen": "vista {n} veces",
+      "techCond": "condición: contexto sin interacción · navegador Chromium · una carga de página"
+    },
+    "states": {
+      "problem": "Problema observado",
+      "confirm": "Por confirmar",
+      "notObserved": "No observado en esta ejecución",
+      "notVerified": "No verificado",
+      "blocked": "Acceso bloqueado",
+      "ok": "Verificación completada",
+      "info": "Informativo",
+      "d": {
+        "problem": "Hay evidencia directa.",
+        "confirm": "Observación limitada; requiere confirmación.",
+        "notObserved": "No aparecer ahora no prueba que no exista.",
+        "notVerified": "No se pudo probar.",
+        "blocked": "El sitio o una dependencia impidió la prueba.",
+        "ok": "Probado, sin problema observado."
+      },
+      "errorNote": "Esto es un error al cargar los datos, no un resultado de la auditoría."
+    },
+    "lim": {
+      "eyebrow": "Evidencias y límites",
+      "title": "Qué se verifica y qué queda fuera",
+      "sub": "La fiabilidad de los datos, la cobertura de la auditoría y el cumplimiento jurídico son cosas distintas. Mostramos cada una por separado.",
+      "checked": {
+        "t": "Verificado con evidencia",
+        "a": "Herramientas cargadas y envíos observados",
+        "b": "Cookies creados en cada escenario",
+        "c": "Eventos de GA4 y llamadas de dataLayer, gtag y fbq",
+        "d": "Orden de Consent Mode y posibles datos personales en envíos"
+      },
+      "not": {
+        "t": "Fuera de alcance",
+        "a": "Configuración interna de GA4, del gestor de etiquetas y de las cuentas",
+        "b": "Envíos del lado del servidor, como la API de Conversiones",
+        "c": "Páginas con inicio de sesión, carrito y pasos tras clics",
+        "d": "Si la plataforma recibió o atribuyó la conversión"
+      },
+      "read": {
+        "t": "Cómo leer cada resultado"
+      },
+      "legal": "Los indicadores de privacidad son hallazgos técnicos. DataTrust no emite certificación de cumplimiento de LGPD/RGPD ni conclusiones jurídicas; requieren análisis de finalidad y base legal."
+    },
+    "faq": {
+      "eyebrow": "Dudas",
+      "title": "Preguntas frecuentes",
+      "q": {
+        "what": "¿Qué se analiza exactamente?",
+        "login": "¿Por qué necesito una cuenta?",
+        "demo": "¿La demostración usa un sitio real?",
+        "legal": "¿El resultado garantiza el cumplimiento de la LGPD?",
+        "access": "¿Necesito dar acceso a mis cuentas?",
+        "data": "¿Qué pasa con los datos recogidos?"
+      },
+      "a": {
+        "what": "La página que indique (o algunas páginas, según el plan), abierta como un visitante nuevo. Registramos herramientas, envíos, cookies, eventos y el comportamiento del consentimiento en tres escenarios.",
+        "login": "La cuenta guarda el historial y aplica los límites del plan. La cuenta gratuita no pide tarjeta.",
+        "demo": "No. Es una tienda simulada, analizada por el mismo motor. No usa análisis y no entra en su historial.",
+        "legal": "No. Mostramos hallazgos técnicos que pueden requerir análisis de finalidad y base legal por parte del responsable jurídico o de privacidad.",
+        "access": "No. El análisis observa el sitio público. En esta versión no hay conexión con cuentas de Google, Meta u otras plataformas.",
+        "data": "Los valores de cookies y posibles datos personales se enmascaran en el informe. El informe queda en su historial hasta que lo elimine."
+      }
+    },
+    "cta": {
+      "title": "Empiece por la página que más importa",
+      "sub": "Una página de producto, de pago o la portada. En pocos minutos sabrá qué se observó y qué pedir a su equipo."
+    },
+    "footer": {
+      "nav": "Pie de página"
+    },
+    "demo": {
+      "badge": "Demostración · tienda simulada"
+    },
+    "auth": {
+      "pending": "Después de iniciar sesión volverá con {url} completado."
+    },
+    "notFound": {
+      "title": "Página no encontrada",
+      "text": "La dirección puede haber cambiado o no existir.",
+      "home": "Ir al inicio"
+    },
+    "run": {
+      "eyebrow": "Auditoría actual",
+      "indicator": "Auditoría en ejecución",
+      "progressLabel": "Progreso de la auditoría",
+      "phase": {
+        "idle": "Sin auditoría",
+        "starting": "Enviando solicitud",
+        "sent": "Solicitud enviada",
+        "running": "En ejecución",
+        "reconciling": "Consultando el servidor",
+        "connection_lost": "Conexión con el estado perdida",
+        "completed": "Completada",
+        "partial": "Completada parcialmente",
+        "failed": "Falló",
+        "quota": "Límite del plan",
+        "need_auth": "Inicie sesión para continuar"
+      },
+      "explain": {
+        "starting": "Enviando la solicitud al servidor.",
+        "sent": "Solicitud enviada. Esperando que el servidor confirme el registro de la auditoría.",
+        "running": "El servidor registró la auditoría y está analizando el sitio. El resultado se informa al final; puede usar el panel mientras tanto.",
+        "reconciling": "Encontramos una auditoría iniciada en este navegador y estamos consultando su estado en el servidor.",
+        "connection_lost": "No podemos comunicarnos con el servidor ahora. Eso no significa que la auditoría falló: puede seguir en el servidor. Lo intentaremos de nuevo automáticamente.",
+        "completed": "La auditoría terminó y el informe se guardó en el historial.",
+        "partial": "La auditoría terminó, pero parte de las verificaciones no se pudo hacer. El informe indica lo que quedó sin verificar."
+      },
+      "event": {
+        "sent": "Solicitud enviada",
+        "registered": "El servidor registró la auditoría",
+        "checked_running": "El servidor confirmó: en ejecución",
+        "result": "Resultado recibido",
+        "connection_lost": "Sin respuesta del servidor",
+        "reconnected": "Conexión restablecida",
+        "failed": "El servidor informó un fallo",
+        "not_found": "Auditoría no encontrada",
+        "gave_up": "Consultas detenidas"
+      },
+      "reference": "Referencia",
+      "referencePending": "esperando confirmación",
+      "lastEvent": "Último evento recibido",
+      "elapsed": "Tiempo transcurrido",
+      "startedAt": "Iniciada el",
+      "includesTitle": "Qué incluye esta ejecución",
+      "inc": {
+        "single": "Una página",
+        "deep": "Hasta {n} páginas",
+        "browser": "Navegador real, como visitante nuevo",
+        "consent": "Pruebas de consentimiento: sin interacción, rechazar y aceptar",
+        "noConsent": "Sin pruebas de consentimiento",
+        "organize": "Organización de los hallazgos con evidencia"
+      },
+      "noPercent": "El servidor no informa pasos ni porcentaje durante el análisis, por eso no mostramos uno. El tiempo transcurrido no indica cuánto falta.",
+      "openReport": "Abrir informe",
+      "checkAgain": "Consultar ahora",
+      "seeHistory": "Ver historial",
+      "dismiss": "Cerrar aviso",
+      "notFound": "No encontramos esta auditoría en el servidor. Puede que no haya empezado; revise el historial antes de intentarlo de nuevo."
+    },
+    "shell": {
+      "quota": "{used} de {limit} análisis en el período"
+    },
+    "settings": {
+      "desc": "Cuenta, idioma, tema y planes."
+    },
+    "admin": {
+      "desc": "Herramientas para perfiles autorizados. Todas las acciones se verifican en el servidor."
+    },
+    "report": {
+      "title": "Informe de la auditoría"
+    },
+    "picker": {
+      "label": "Auditoría"
+    },
+    "who": {
+      "measurement": "Medios y medición",
+      "dev": "Desarrollo del sitio",
+      "privacy": "Privacidad o jurídico"
+    },
+    "phase": {
+      "static": "código fuente",
+      "baseline": "sin interacción",
+      "reject": "tras rechazar",
+      "accept": "tras aceptar"
+    },
+    "cat": {
+      "tracking": "Rastreo",
+      "consent": "Consentimiento",
+      "events": "Eventos",
+      "privacy": "Datos personales",
+      "implementation": "Implementación",
+      "policy": "Políticas y avisos",
+      "scan": "Cobertura del análisis",
+      "other": "Otros"
+    },
+    "chart": {
+      "legend": "Leyenda",
+      "total": "Total"
+    },
+    "ind": {
+      "about": "Sobre el indicador {name}",
+      "period": "Período",
+      "source": "Fuente",
+      "empty": "Sin dato disponible",
+      "lastAudit": "Auditoría del {date}",
+      "sourceAudit": "informe guardado de {site}",
+      "sourceAccount": "su cuenta (servidor)",
+      "action": {
+        "l": "Requieren acción",
+        "d": "Problemas observados con evidencia directa, agrupados por tipo. No es una nota de calidad."
+      },
+      "confirm": {
+        "l": "Por confirmar",
+        "d": "Observaciones limitadas que necesitan confirmación del equipo antes de convertirse en tarea."
+      },
+      "coverage": {
+        "l": "Escenarios probados",
+        "suffix": "de 3 · {pages}/{total} pág.",
+        "d": "Cuántos de los tres contextos (sin interacción, rechazar, aceptar) se probaron realmente y cuántas páginas cargaron. Mide la cobertura de la auditoría, no la calidad de los datos."
+      },
+      "usage": {
+        "l": "Análisis usados",
+        "of": "de {n}",
+        "period": "{start} a {end}",
+        "d": "Análisis consumidos en el período actual de su plan, según el servidor."
+      }
+    },
+    "overview": {
+      "desc": "El resumen de la última auditoría completada y los próximos pasos.",
+      "basedOn": "Última auditoría completada: {site}, el {date}.",
+      "indicators": "Indicadores",
+      "summaryEyebrow": "En resumen",
+      "nextSteps": "Próximos pasos, por prioridad",
+      "nextChecks": "Puntos para confirmar con el equipo",
+      "who": "Quién lo hace: {who}",
+      "openPlan": "Abrir plan de acción",
+      "openReport": "Ver informe completo",
+      "byCategory": "Hallazgos por categoría",
+      "byCategoryNote": "Cantidad de hallazgos de esta auditoría. Haga clic en una categoría para filtrar.",
+      "seeAll": "Ver todos",
+      "noFindings": "Ningún hallazgo en esta auditoría.",
+      "emptyTitle": "Ninguna auditoría todavía",
+      "emptyText": "Indique la dirección de una página arriba para hacer el primer análisis, o vea la demostración para conocer el informe.",
+      "noReportTitle": "Ninguna auditoría completada con informe",
+      "noReportText": "Las auditorías del historial no terminaron con resultado. Vea los detalles en el historial."
+    },
+    "diag": {
+      "desc": "Todos los hallazgos de una auditoría, con filtros y detalles bajo demanda.",
+      "byState": "Filtrar por estado",
+      "search": "Buscar por título, herramienta o ID",
+      "filters": "Filtros",
+      "category": "Categoría",
+      "severity": "Severidad",
+      "sort": "Ordenar por",
+      "sortBy": {
+        "prioridade": "Prioridad",
+        "severidade": "Severidad",
+        "categoria": "Categoría"
+      },
+      "clear": "Limpiar filtros",
+      "showing": "{n} de {total} hallazgos",
+      "more": "Mostrar {n} más",
+      "noMatch": "Ningún hallazgo con estos filtros",
+      "noMatchHint": "Ajuste o limpie los filtros.",
+      "noneHint": "La ausencia de hallazgos no prueba que no haya problemas fuera de lo probado. Vea la cobertura en el informe.",
+      "empty": "Cuando una auditoría termine con informe, los hallazgos aparecerán aquí.",
+      "wantedMissing": "La auditoría del enlace no está disponible para su cuenta o no tiene informe. Mostrando la más reciente.",
+      "observed": "Qué se observó",
+      "why": "Por qué puede importar",
+      "evidence": "Evidencia disponible",
+      "evidenceSummary": "{n} registro(s) en el contexto: {phases}. Primer registro el {when}.",
+      "noEvidence": "Ningún registro de evidencia asociado a este hallazgo.",
+      "pages": "Páginas",
+      "next": "Próxima acción",
+      "verify": "Cómo verificar después de la corrección",
+      "limits": "Limitaciones",
+      "notLegal": "Contexto técnico, no asesoramiento jurídico.",
+      "tech": "Ver detalles técnicos",
+      "confidence": "confianza",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado",
+      "linkCopiedHint": "Solo se abre para quien tiene acceso a esta cuenta.",
+      "inReport": "Abrir en el informe"
+    },
+    "plan": {
+      "desc": "Tareas derivadas de los hallazgos, con qué hacer, por qué y cómo validar.",
+      "persistNote": "El responsable y el estado de las tareas todavía no se guardan en esta versión. Marcar algo como hecho tampoco probaría la corrección: después de corregir, revalide con una nueva auditoría.",
+      "actionsTitle": "Acciones ({n})",
+      "why": "Por qué:",
+      "validate": "Cómo validar",
+      "origin": "Ver hallazgo de origen ({id})",
+      "occurrences": "{n} ocurrencias",
+      "onlyQuestions": "Hay puntos por confirmar abajo.",
+      "empty": "El plan de acción aparece después de la primera auditoría completada.",
+      "revalidate": "Revalidar con una nueva auditoría",
+      "revalidateTitle": "¿Iniciar una nueva auditoría?",
+      "revalidateText": "Analizaremos {site} de nuevo con los mismos parámetros. Esto usa un análisis de su plan.",
+      "revalidateConfirm": "Iniciar auditoría"
+    },
+    "hist": {
+      "desc": "Auditorías anteriores, informes y comparación entre ejecuciones con el mismo alcance.",
+      "emptyText": "Las auditorías que haga quedan guardadas aquí.",
+      "site": "Sitio",
+      "select": "Seleccionar para comparar",
+      "selectRow": "Seleccionar {site} para comparar",
+      "pickTwo": "Seleccione dos auditorías del mismo sitio para comparar.",
+      "readyCompare": "Listo para comparar.",
+      "notSameScope": "Estas dos no tienen la misma dirección y modalidad.",
+      "compare": "Comparar",
+      "compareLocked": "La comparación todavía no está incluida en los planes; hoy solo está disponible para administradores.",
+      "runningNote": "En ejecución en el servidor",
+      "noReport": "Sin informe",
+      "deleteText": "La auditoría de {site} ({date}) se eliminará. Eliminar no devuelve el análisis usado.",
+      "exportNote": "Para exportar, abra un informe y use Exportar: los archivos incluyen sitio, fecha, cobertura y limitaciones."
+    },
+    "cmp": {
+      "title": "Comparar auditorías",
+      "desc": "Qué surgió, desapareció o continúa entre dos ejecuciones con el mismo alcance.",
+      "lockedTitle": "Comparación no disponible en su plan",
+      "missing": "Una de las auditorías no está disponible para su cuenta.",
+      "notComparable": "Estas ejecuciones no son comparables",
+      "notComparableNote": "No mostramos mejora o empeoramiento cuando las recogidas no tienen el mismo alcance.",
+      "r": {
+        "scope": "Dirección o modalidad diferentes.",
+        "runtime": "Una de las ejecuciones no pudo usar el navegador completo.",
+        "consent": "Los escenarios de consentimiento probados son diferentes.",
+        "visibility": "La visibilidad del plan era diferente en cada ejecución."
+      },
+      "appeared": "Surgió",
+      "gone": "Ya no apareció",
+      "kept": "Continúa",
+      "unverified": "Sigue sin verificar",
+      "none": "Nada en este grupo.",
+      "goneNote": "Algo que ya no apareció en esta ejecución no prueba que se haya corregido en todas las situaciones; confirme con la prueba indicada en el hallazgo."
+    },
+    "int": {
+      "desc": "La tecnología detectada en el sitio es diferente de una cuenta conectada por autorización.",
+      "detected": "Detectadas en el sitio",
+      "detectedNote": "Encontradas por la auditoría en el sitio público. No significa acceso a las cuentas.",
+      "firing": "Envío observado en esta auditoría",
+      "notFiring": "Código presente, envío no observado",
+      "firingUnknown": "Envío no verificado",
+      "notReceived": "Una etiqueta encontrada no prueba que la plataforma recibió o atribuyó la conversión.",
+      "noAudit": "Después de la primera auditoría, las tecnologías detectadas aparecen aquí.",
+      "noneDetected": "Ninguna tecnología de medición detectada",
+      "noneDetectedNote": "No haber sido observada en esta ejecución no prueba que la tecnología no exista en el sitio.",
+      "connected": "Cuentas conectadas",
+      "connectedNote": "Conexiones autorizadas con plataformas (por ejemplo, Google o Meta).",
+      "noneAvailable": "Todavía no disponible en esta versión",
+      "noneAvailableText": "DataTrust solo analiza el sitio público. No se conecta ninguna cuenta ni se pide ningún acceso.",
+      "legend": "Cuando existan conexiones, los estados serán",
+      "state": {
+        "active": {
+          "t": "Activa",
+          "d": "Autorizada y respondiendo."
+        },
+        "expired": {
+          "t": "Caducada",
+          "d": "La autorización venció y debe renovarse."
+        },
+        "unavailable": {
+          "t": "No disponible",
+          "d": "La plataforma no respondió."
+        },
+        "notConfigured": {
+          "t": "No configurada",
+          "d": "No se hizo ninguna autorización."
+        }
+      }
+    }
   }
 }

@@ -1,90 +1,59 @@
 /**
- * ThemeContext — Provides dark / light / executive theme switching.
- * 
- * Default: dark
- * Persists selection in localStorage.
- * Applies CSS class to <html> element for theme-aware styling.
+ * Theme: dark (default), light, or system (follows the OS). The choice is saved in localStorage and applied
+ * by an inline script in index.html BEFORE React renders, so there is no flash of the wrong theme.
+ * The former "executive" theme is read as dark, so saved preferences keep working.
  */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+export type ThemeMode = 'dark' | 'light' | 'system';
+export type ResolvedTheme = 'dark' | 'light';
 
-export type ThemeMode = 'dark' | 'light' | 'executive';
-
-interface ThemeContextValue {
-    theme: ThemeMode;
-    setTheme: (theme: ThemeMode) => void;
-    cycleTheme: () => void;
-}
+interface ThemeContextValue { theme: ThemeMode; resolved: ResolvedTheme; setTheme: (theme: ThemeMode) => void }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+export const THEME_STORAGE_KEY = 'datatrust-theme';
+const BG: Record<ResolvedTheme, string> = { dark: '#070B14', light: '#F4F6FA' };
 
-const STORAGE_KEY = 'datatrust-theme';
-const VALID_THEMES: ThemeMode[] = ['dark', 'light', 'executive'];
+const readSaved = (): ThemeMode => {
+  try {
+    const v = localStorage.getItem(THEME_STORAGE_KEY);
+    if (v === 'light' || v === 'dark' || v === 'system') return v;
+  } catch { /* storage unavailable */ }
+  return 'dark';
+};
+const systemPrefersLight = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: light)').matches;
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-    const [theme, setThemeState] = useState<ThemeMode>(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved && VALID_THEMES.includes(saved as ThemeMode)) {
-                return saved as ThemeMode;
-            }
-        } catch { /* ignore */ }
-        return 'dark';
-    });
+  const [theme, setThemeState] = useState<ThemeMode>(readSaved);
+  const [sysLight, setSysLight] = useState(systemPrefersLight);
+  const resolved: ResolvedTheme = theme === 'system' ? (sysLight ? 'light' : 'dark') : theme;
 
-    const applyTheme = useCallback((t: ThemeMode) => {
-        const html = document.documentElement;
-        // Remove all theme classes
-        html.classList.remove('dark', 'light', 'executive');
-        
-        // Apply the correct class
-        html.classList.add(t);
-        
-        // Set meta theme-color
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) {
-            const colors: Record<ThemeMode, string> = {
-                dark: '#070b16',
-                light: '#f8fafc',
-                executive: '#0a1628',
-            };
-            meta.setAttribute('content', colors[t]);
-        }
+  useEffect(() => {
+    if (theme !== 'system' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const on = () => setSysLight(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [theme]);
 
-        // Update body background for no-flash
-        const bgColors: Record<ThemeMode, string> = {
-            dark: '#070b16',
-            light: '#f8fafc',
-            executive: '#0a1628',
-        };
-        document.body.style.backgroundColor = bgColors[t];
-        document.body.style.color = t === 'light' ? '#0f172a' : '#f8fafc';
-    }, []);
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.remove('dark', 'light', 'executive');
+    html.classList.add(resolved);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BG[resolved]);
+  }, [resolved]);
 
-    useEffect(() => {
-        applyTheme(theme);
-    }, [theme, applyTheme]);
+  const setTheme = useCallback((t: ThemeMode) => {
+    setThemeState(t);
+    try { localStorage.setItem(THEME_STORAGE_KEY, t); } catch { /* ignore */ }
+  }, []);
 
-    const setTheme = useCallback((t: ThemeMode) => {
-        setThemeState(t);
-        localStorage.setItem(STORAGE_KEY, t);
-    }, []);
-
-    const cycleTheme = useCallback(() => {
-        const idx = VALID_THEMES.indexOf(theme);
-        const next = VALID_THEMES[(idx + 1) % VALID_THEMES.length];
-        setTheme(next);
-    }, [theme, setTheme]);
-
-    return (
-        <ThemeContext.Provider value={{ theme, setTheme, cycleTheme }}>
-            {children}
-        </ThemeContext.Provider>
-    );
+  const value = useMemo(() => ({ theme, resolved, setTheme }), [theme, resolved, setTheme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {
-    const ctx = useContext(ThemeContext);
-    if (!ctx) throw new Error('useTheme must be used within ThemeProvider');
-    return ctx;
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error('useTheme must be used within ThemeProvider');
+  return ctx;
 };

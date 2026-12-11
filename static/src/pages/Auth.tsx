@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
+import { LogoMark } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { takeNext, useAuth } from '@/context/AuthContext';
@@ -65,15 +66,16 @@ export default function AuthPage() {
     finally { setBusy(false); }
   };
 
+  const pendingUrl = (() => { try { return sessionStorage.getItem('dt-pending-url'); } catch { return null; } })();
   const title = mode === 'signin' ? t('auth.signInTitle') : mode === 'signup' ? t('auth.signUpTitle') : t('auth.recoverTitle');
   const go = (m: Mode) => setParams({ mode: m });
   return (
-    <div className="dt-page min-h-screen font-sans">
+    <div className="ui-page relative font-sans">
       <AppHeader />
-      <main className="mx-auto max-w-md px-4 py-12">
-        <form onSubmit={submit} className="dt-card space-y-4 rounded-2xl border border-white/10 p-6" noValidate>
-          <h1 className="text-2xl font-bold dt-text-primary">{title}</h1>
-          {!configured && <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100">{t('auth.notConfigured')}</p>}
+      <main className="relative mx-auto max-w-md px-4 py-12 sm:py-16"><div className="ui-hero-bg" aria-hidden />
+        <form onSubmit={submit} className="ui-elevated relative space-y-4 p-6 sm:p-8" noValidate>
+          <div className="flex flex-col items-start gap-3"><LogoMark className="h-10 w-10" /><h1 className="ui-title">{title}</h1></div>
+          {!configured && <p role="alert" className="rounded-[10px] border border-[var(--c-warning-border)] bg-[var(--c-warning-bg)] p-3 text-sm text-ui-warning">{t('auth.notConfigured')}</p>}
           {mode !== 'recover' && googleEnabled === true && (<>
             <Button type="button" variant="outline" disabled={busy || !configured} className="w-full gap-2 bg-white text-slate-900 hover:bg-slate-100"
               onClick={async () => {
@@ -92,31 +94,32 @@ export default function AuthPage() {
           {mode !== 'recover' && googleEnabled === false && <p role="note" className="text-sm dt-text-muted">{t('auth.googleUnavailable')}</p>}
           {mode === 'signup' && (
             <label className="block text-sm"><span className="mb-1 block dt-text-muted">{t('auth.name')}</span>
-              <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="bg-white/5" /></label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="ui-input" /></label>
           )}
           <label className="block text-sm"><span className="mb-1 block dt-text-muted">{t('auth.email')}</span>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required className="bg-white/5" aria-invalid={!!error && !validEmail} /></label>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required className="ui-input" aria-invalid={!!error && !validEmail} /></label>
           {mode !== 'recover' && (
             <label className="block text-sm"><span className="mb-1 block dt-text-muted">{t('auth.password')}</span>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} required className="bg-white/5" /></label>
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} required className="ui-input" /></label>
           )}
           {mode === 'signup' && (
             <label className="block text-sm"><span className="mb-1 block dt-text-muted">{t('auth.confirmPassword')}</span>
-              <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required className="bg-white/5" /></label>
+              <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required className="ui-input" /></label>
           )}
-          {error && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-100">{error}</p>}
-          {info && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-sm text-emerald-100">{info}</p>}
-          <Button type="submit" disabled={busy || !configured} className="w-full bg-blue-600 hover:bg-blue-500">
+          {error && <p role="alert" className="rounded-[10px] border border-[var(--c-danger-border)] bg-[var(--c-danger-bg)] p-3 text-sm text-ui-danger">{error}</p>}
+          {info && <p role="status" className="rounded-[10px] border border-[var(--c-success-border)] bg-[var(--c-success-bg)] p-3 text-sm text-ui-success">{info}</p>}
+          <Button type="submit" disabled={busy || !configured} className="ui-btn ui-btn-primary ui-btn-lg w-full">
             {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('auth.working')}</> : mode === 'signin' ? t('auth.submitSignIn') : mode === 'signup' ? t('auth.submitSignUp') : t('auth.submitRecover')}
           </Button>
           <div className="space-y-1 text-center text-sm dt-text-muted">
             {mode === 'signin' && <><button type="button" className="underline" onClick={() => go('recover')}>{t('auth.forgot')}</button>
-              <p>{t('auth.noAccount')} <button type="button" className="font-semibold text-blue-400 underline" onClick={() => go('signup')}>{t('auth.signUpTitle')}</button></p></>}
-            {mode === 'signup' && <p>{t('auth.haveAccount')} <button type="button" className="font-semibold text-blue-400 underline" onClick={() => go('signin')}>{t('auth.signInTitle')}</button></p>}
+              <p>{t('auth.noAccount')} <button type="button" className="font-semibold text-ui-primary-text underline" onClick={() => go('signup')}>{t('auth.signUpTitle')}</button></p></>}
+            {mode === 'signup' && <p>{t('auth.haveAccount')} <button type="button" className="font-semibold text-ui-primary-text underline" onClick={() => go('signin')}>{t('auth.signInTitle')}</button></p>}
             {mode === 'recover' && <button type="button" className="underline" onClick={() => go('signin')}>{t('auth.backToSignIn')}</button>}
             <p><Link to="/" className="underline">{t('nav.scan')}</Link></p>
           </div>
         </form>
+        {pendingUrl && <p role="status" className="relative mt-4 text-center text-sm text-ui-muted">{t('ui.auth.pending', { url: pendingUrl })}</p>}
       </main>
     </div>
   );
