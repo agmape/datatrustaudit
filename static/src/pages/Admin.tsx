@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, RotateCcw, ShieldCheck, Square, XCircle } from 'lucide-react';
-import AppHeader from '@/components/AppHeader';
+import AppShell from '@/components/app/AppShell';
 import QuotaPanel from '@/components/QuotaPanel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import { centsToInput, formatBRL, parseBRLToCents, PLAN_IDS, type PlanId, type P
 import { toast } from '@/hooks/use-toast';
 
 const Box = ({ children, title }: { children: React.ReactNode; title?: string }) => (
-  <section className="dt-card rounded-2xl border border-white/10 p-4">{title && <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/70">{title}</h3>}{children}</section>
+  <section className="dt-card relative min-w-0 overflow-x-auto rounded-2xl border border-white/10 p-4">{title && <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/70">{title}</h3>}{children}</section>
 );
 const Dot = ({ ok }: { ok: boolean | null }) => ok === null ? <span className="text-white/40">—</span>
   : ok ? <span className="inline-flex items-center gap-1 text-emerald-300"><CheckCircle2 className="h-4 w-4" aria-hidden />OK</span>
@@ -74,7 +74,7 @@ function Audits() {
       </div>
       {err && <p role="alert" className="text-red-200">{err}</p>}
       {data && (data.items.length === 0 ? <p className="text-sm text-white/60">{t('admin.audits.empty')}</p> :
-        <div className="overflow-x-auto"><table className="w-full text-xs"><caption className="sr-only">{t('admin.tabs.audits')}</caption>
+        <div className="relative overflow-x-auto"><table className="w-full text-xs"><caption className="sr-only">{t('admin.tabs.audits')}</caption>
           <thead><tr className="text-left uppercase text-white/50">{['user', 'site', 'plan', 'status', 'duration', 'error', 'when'].map((k) => <th scope="col" key={k} className="px-2 py-2">{t(`admin.audits.${k}`)}</th>)}</tr></thead>
           <tbody>{data.items.map((a) => <tr key={a.id} className="border-t border-white/5"><td className="px-2 py-2">{a.user_email || '—'}</td><td className="px-2 py-2 break-all">{a.domain}</td><td className="px-2 py-2">{a.plan_at_run || '—'}</td>
             <td className="px-2 py-2">{a.status}</td><td className="px-2 py-2">{a.duration_ms != null ? `${Math.round(a.duration_ms / 1000)}s` : '—'}</td><td className="px-2 py-2">{a.error_code || '—'}</td><td className="px-2 py-2">{formatDate(a.created_at)}</td></tr>)}</tbody></table></div>)}
@@ -191,7 +191,7 @@ function Plans() {
     <div className="space-y-4">
       <Box title={t('admin.plans.title', { version: data.config.version })}>
         <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-100"><AlertIcon />{t('admin.plans.snapshotWarning')}</p>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-xs">
             <caption className="sr-only">{t('admin.tabs.plans')}</caption>
             <thead><tr className="text-left uppercase text-white/50"><th scope="col" className="px-2 py-2">{t('settings.feature')}</th>
@@ -364,7 +364,7 @@ function PlanTests() {
       {res && (
         <div className="mt-4" role="status">
           <p className="font-semibold">{t('admin.planTests.summary', { passed: res.passed, total: res.total })}</p>
-          <div className="mt-2 overflow-x-auto"><table className="w-full text-xs"><caption className="sr-only">{t('admin.planTests.title')}</caption>
+          <div className="relative mt-2 overflow-x-auto"><table className="w-full text-xs"><caption className="sr-only">{t('admin.planTests.title')}</caption>
             <thead><tr className="text-left uppercase text-white/50"><th scope="col" className="px-2 py-1">ID</th><th scope="col" className="px-2 py-1">{t('common.details')}</th><th scope="col" className="px-2 py-1">{t('admin.planTests.expected')}</th><th scope="col" className="px-2 py-1">{t('admin.planTests.observed')}</th><th scope="col" className="px-2 py-1">{t('common.status')}</th></tr></thead>
             <tbody>{(res.results || []).map((r: any) => <tr key={r.id} className="border-t border-white/5"><td className="px-2 py-1 font-mono">{r.id}</td><td className="px-2 py-1">{r.description}</td>
               <td className="px-2 py-1">{JSON.stringify(r.expected)}</td><td className="px-2 py-1">{JSON.stringify(r.observed)}</td>
@@ -428,7 +428,7 @@ function Log() {
   const { t, formatDate } = useI18n();
   const { data, err } = useAdminData<{ items: any[] }>('/api/admin/log');
   if (err) return <p role="alert" className="text-red-200">{err}</p>;
-  return <Box><div className="overflow-x-auto"><table className="w-full text-xs"><caption className="sr-only">{t('admin.tabs.log')}</caption>
+  return <Box><div className="relative overflow-x-auto"><table className="w-full text-xs"><caption className="sr-only">{t('admin.tabs.log')}</caption>
     <thead><tr className="text-left uppercase text-white/50">{['actor', 'action', 'target', 'when'].map((k) => <th scope="col" key={k} className="px-2 py-2">{t(`admin.log.${k}`)}</th>)}</tr></thead>
     <tbody>{(data?.items || []).map((l, i) => <tr key={i} className="border-t border-white/5"><td className="px-2 py-2">{l.actor}</td><td className="px-2 py-2">{l.action}</td><td className="px-2 py-2 font-mono">{l.target}</td><td className="px-2 py-2">{formatDate(l.at)}</td></tr>)}</tbody></table></div></Box>;
 }
@@ -436,16 +436,15 @@ function Log() {
 export default function AdminPage() {
   const { t } = useI18n();
   return (
-    <div className="dt-page min-h-screen font-sans"><AppHeader />
-      <main className="container mx-auto max-w-5xl space-y-4 px-4 py-8">
-        <h1 className="text-2xl font-bold dt-text-primary">{t('admin.title')}</h1>
+    <AppShell wide title={t('admin.title')} description={t('ui.admin.desc')}>
+      <div className="max-w-5xl space-y-4">
         <Tabs defaultValue="health">
           <TabsList className="flex h-auto flex-wrap justify-start gap-1 bg-white/5 p-1">
             {(['health', 'audits', 'credits', 'plans', 'testing', 'billing', 'users', 'log'] as const).map((k) => <TabsTrigger key={k} value={k} className="text-xs">{t(`admin.tabs.${k}`)}</TabsTrigger>)}</TabsList>
           <TabsContent value="health"><Health /></TabsContent><TabsContent value="audits"><Audits /></TabsContent><TabsContent value="credits"><Credits /></TabsContent>
           <TabsContent value="plans"><Plans /></TabsContent><TabsContent value="testing"><PlanTesting /></TabsContent><TabsContent value="billing"><Billing /></TabsContent><TabsContent value="users"><Users /></TabsContent><TabsContent value="log"><Log /></TabsContent>
         </Tabs>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

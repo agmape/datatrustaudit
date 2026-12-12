@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Loja Exemplo (demonstração) — confirmação de pedido</title>
+<!-- SIMULATED site used only to build the clearly labelled demo report (static/src/demo). Not a real company. -->
+<script src="/_hit.js"></script>
+<script src="https://cdn.cookielaw.org/scripttemplates/otSDKStub.js" data-domain-script="0000"></script>
+<script>
+  function OptanonWrapper() {}
+  window.dataLayer = window.dataLayer || [];
+  dataLayer.push({ ecommerce: null });
+  dataLayer.push({ event: 'purchase', ecommerce: { transaction_id: 'PED-48213', value: 349.9, currency: 'BRL',
+    items: [{ item_id: 'TEN-42', item_name: 'Tênis de corrida', price: 349.9, quantity: 1 }] } });
+  var purchase = '&cu=BRL&ep.transaction_id=PED-48213&epn.value=349.9&pr1=' + encodeURIComponent('idTEN-42~nmTenis~pr349.9~qt1');
+  window.addEventListener('load', function () {
+    __dt.meta('556677889900112', 'PageView');                 // fires before any banner choice
+    __dt.ga4('G-LOJADEMO01', 'purchase', purchase);           // theme snippet
+    setTimeout(function () { __dt.ga4('G-LOJADEMO01', 'purchase', purchase); }, 300);   // duplicated GTM tag
+  });
+  window.addEventListener('otReject', function () {
+    setTimeout(function () { __dt.setCookie('_fbp', 'fb.1.111.222'); }, 200);
+  });
+</script>
+</head><body><h1>Pedido confirmado</h1><p>Obrigado pela compra.</p><a href="/politica-de-privacidade">Política de privacidade</a></body></html>

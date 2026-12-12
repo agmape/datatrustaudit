@@ -579,7 +579,9 @@ def analyze_events(ctx: AnalysisContext, out: FindingList, html_by_page: Dict[st
                                      "measurement_ids": set(), "validation": [], "recommended": name in GA4_RECOMMENDED})
 
     # network GA4 hits — the only proof the event was SENT to GA4
-    tx_seen: Dict[Tuple[str, str], List[str]] = defaultdict(list)
+    # same page + same isolated browser context (phase) + same GA4 destination + same transaction_id.
+    # Hits to DIFFERENT measurement IDs, or in different phases (separate sessions), do not prove duplication.
+    tx_seen: Dict[Tuple[str, str, str, str], List[str]] = defaultdict(list)
     for ev in store.filter(source_type=SourceType.NETWORK):
         for ge in _ga4_events(ev):
             name = ge.get("en")
@@ -593,7 +595,7 @@ def analyze_events(ctx: AnalysisContext, out: FindingList, html_by_page: Dict[st
             if missing:
                 e["validation"].append({"evidence_id": ev.id, "source": "ga4_network_hit", "missing": missing})
             if name == "purchase" and (ge.get("params") or {}).get("transaction_id"):
-                tx_seen[(ev.page_url, (ge["params"]["transaction_id"]))].append(ev.id)
+                tx_seen[(ev.page_url, ev.phase.value, str(ge.get("tid") or ""), str(ge["params"]["transaction_id"]))].append(ev.id)
         m = (ev.parsed or {}).get("meta")
         if m and m.get("event"):
             e = entry(f"meta:{m['event']}")
@@ -671,11 +673,18 @@ def analyze_events(ctx: AnalysisContext, out: FindingList, html_by_page: Dict[st
                             "high", [v["evidence_id"]], sorted(e["pages"]), vendor="ga4",
                             recommendation=f"Send the required parameters for '{name}' (see {GA4_EVENTS_DOC}).",
                             data={"event": name, "missing": v["missing"], "source": v["source"]}))
-    for (page, tx), ids in tx_seen.items():
+    dup_tx: Dict[Tuple[str, str, str], Dict[str, List[str]]] = defaultdict(dict)
+    for (page, phase, tid, tx), ids in tx_seen.items():
         if len(ids) > 1:
-            out.add(Finding("GA4_DUPLICATE_PURCHASE", "Same transaction_id sent more than once",
-                            f"{len(ids)} purchase hits with the same transaction_id were observed on one page.",
-                            "events", "OBSERVED", "high", "high", ids, [page], vendor="ga4", data={"times": len(ids)}))
+            dup_tx[(page, tid, tx)][phase] = ids
+    for (page, tid, tx), by_phase in dup_tx.items():
+        phase = next((p for p in ("baseline", "accept", "reject") if p in by_phase), sorted(by_phase)[0])
+        ids = by_phase[phase]
+        out.add(Finding("GA4_DUPLICATE_PURCHASE", "Same transaction_id sent more than once",
+                        f"{len(ids)} purchase hits with the same transaction_id were sent to {tid or 'the same GA4 destination'} "
+                        f"in one page load ({phase} phase; repeated in: {', '.join(sorted(by_phase))}).",
+                        "events", "OBSERVED", "high", "high", ids, [page], vendor="ga4",
+                        data={"times": len(ids), "tid": tid, "phase": phase, "phases": sorted(by_phase), "transaction_id": tx}))
     code_only = []
     for nm, c in candidates.items():
         if nm in agg:

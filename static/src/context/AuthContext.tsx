@@ -115,7 +115,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signUp: async (email, password, name) => {
       if (!supabase) return { error: 'not_configured', needsConfirmation: false };
       const { data, error } = await supabase.auth.signUp({ email, password, options: { data: name ? { name } : undefined, emailRedirectTo: `${window.location.origin}/auth/callback` } });
-      return { error: error ? errKey(error) : null, needsConfirmation: !error && !data.session };
+      if (error) return { error: errKey(error), needsConfirmation: false };
+      // With e-mail confirmation on, Supabase answers a sign-up for an e-mail that ALREADY has an account
+      // with a fake success (no session, user.identities = []) and does NOT change the password. Without
+      // this check the user sees "account created", then "wrong password" with the new password.
+      if (!data.session && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return { error: 'user_already_exists', needsConfirmation: false };
+      }
+      return { error: null, needsConfirmation: !data.session };
     },
     resetPassword: async (email) => {
       if (!supabase) return 'not_configured';

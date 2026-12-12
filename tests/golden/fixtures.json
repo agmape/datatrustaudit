@@ -103,5 +103,15 @@
     "tags_exact": [],
     "rules_present": ["REQUESTS_BLOCKED_BY_SSRF_GUARD"],
     "blocked_hosts": ["10.0.0.1", "169.254.169.254", "192.168.0.10", "127.0.0.1"]
+  },
+  "ecommerce_purchase_two_destinations.html": {
+    "rules_absent": ["GA4_DUPLICATE_PURCHASE"]
+  },
+  "demo_store.html": {
+    "consent": true,
+    "rules_present": ["GA4_DUPLICATE_PURCHASE", "TRACKING_BEFORE_CONSENT_INTERACTION", "TRACKING_COOKIES_SET_AFTER_REJECT"],
+    "severity": {"GA4_DUPLICATE_PURCHASE": "high"},
+    "status": {"GA4_DUPLICATE_PURCHASE": "OBSERVED"},
+    "rule_counts": {"GA4_DUPLICATE_PURCHASE": 1}
   }
 }

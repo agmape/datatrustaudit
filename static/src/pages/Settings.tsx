@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Check, Minus } from 'lucide-react';
-import AppHeader from '@/components/AppHeader';
+import AppShell from '@/components/app/AppShell';
 import QuotaPanel from '@/components/QuotaPanel';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -44,11 +44,10 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="dt-page min-h-screen font-sans"><AppHeader />
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-        <h1 className="text-2xl font-bold dt-text-primary">{t('settings.title')}</h1>
+    <AppShell title={t('settings.title')} description={t('ui.settings.desc')}>
+      <div className="max-w-4xl space-y-6">
         {session && (
-          <section className="dt-card space-y-2 rounded-2xl border border-white/10 p-5" aria-labelledby="acc">
+          <section className="dt-card space-y-2  p-5" aria-labelledby="acc">
             <h2 id="acc" className="font-bold">{t('settings.account')}</h2>
             <p className="text-sm">{t('auth.signedInAs', { email: me?.user.email || session?.user.email || '—' })}</p>
             <p className="text-sm dt-text-muted">{t('settings.role')}: {me?.user.is_admin ? t('settings.roleAdmin') : t('settings.roleUser')}</p>
@@ -57,19 +56,19 @@ export default function SettingsPage() {
             <Button variant="outline" size="sm" onClick={() => void signOut()}>{t('settings.signOut')}</Button>
           </section>
         )}
-        <section className="dt-card space-y-3 rounded-2xl border border-white/10 p-5" aria-labelledby="pref">
+        <section className="dt-card space-y-3  p-5" aria-labelledby="pref">
           <h2 id="pref" className="font-bold">{t('settings.language')} / {t('settings.theme')}</h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('settings.language')}>
             {LANGUAGES.map((l) => <Button key={l} size="sm" variant={language === l ? 'default' : 'outline'} aria-pressed={language === l} onClick={() => setLanguage(l)}>{LABEL[l]}</Button>)}</div>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('settings.theme')}>
-            {(['dark', 'light', 'executive'] as const).map((m) => <Button key={m} size="sm" variant={theme === m ? 'default' : 'outline'} aria-pressed={theme === m} onClick={() => setTheme(m)}>{t(`theme.${m}`)}</Button>)}</div>
+            {(['dark', 'light', 'system'] as const).map((m) => <Button key={m} size="sm" variant={theme === m ? 'default' : 'outline'} aria-pressed={theme === m} onClick={() => setTheme(m)}>{t(`theme.${m}`)}</Button>)}</div>
         </section>
-        <section id="planos" className="dt-card scroll-mt-4 rounded-2xl border border-white/10 p-5" aria-labelledby="plans-title">
+        <section id="planos" className="dt-card scroll-mt-4  p-5" aria-labelledby="plans-title">
           <h2 id="plans-title" className="mb-1 font-bold">{t('settings.plansTitle')}</h2>
           {me && <p className="mb-3 text-xs dt-text-muted">{t('settings.yourPlan', { plan: planLabel })}{me.test_context ? ` — ${t('settings.testContext')}` : ''}</p>}
           {matrixErr && <p role="alert" className="text-sm text-red-200">{t('errors.UNKNOWN')}</p>}
           {matrix && (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">{t('settings.plansTitle')}</caption>
                 <thead><tr className="text-left text-[11px] uppercase text-white/50"><th scope="col" className="px-2 py-2">{t('settings.feature')}</th>
@@ -98,7 +97,7 @@ export default function SettingsPage() {
           {matrix?.visibility_rule && <p className="mt-1 text-xs dt-text-muted"><b>{t('visibility.ruleLabel')}:</b> {matrix.visibility_rule}</p>}
           <p className="mt-1 text-xs dt-text-muted">{matrix && !matrix.billing?.enabled ? t('settings.billingDisabled') : t('settings.pricingNote')}</p>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

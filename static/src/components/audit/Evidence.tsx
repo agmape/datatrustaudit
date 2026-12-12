@@ -6,18 +6,10 @@ import type { Evidence, FindingStatus, Severity } from './types';
 import { useI18n } from '@/context/I18nContext';
 
 const statusCls: Record<string, string> = {
-  OBSERVED: 'bg-blue-600/20 text-blue-300 border-blue-500/40',
-  INFERRED: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  NOT_OBSERVED: 'bg-slate-500/15 text-slate-300 border-slate-500/40',
-  UNVERIFIABLE: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+  OBSERVED: 'rpt-neutral', INFERRED: 'rpt-check', NOT_OBSERVED: 'rpt-na', UNVERIFIABLE: 'rpt-na',
 };
 const sevCls: Record<string, string> = {
-  critical: 'bg-red-600/25 text-red-200 border-red-500/50',
-  high: 'bg-orange-500/20 text-orange-200 border-orange-500/40',
-  medium: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40',
-  low: 'bg-sky-500/15 text-sky-200 border-sky-500/40',
-  info: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
-  needs_manual_review: 'bg-fuchsia-500/15 text-fuchsia-200 border-fuchsia-500/40',
+  critical: 'rpt-attn', high: 'rpt-attn', medium: 'rpt-check', low: 'rpt-neutral', info: 'rpt-na', needs_manual_review: 'rpt-check',
 };
 
 // Labels come from the server-localized report (``label``) or, as a fallback, from the dictionary.
@@ -32,7 +24,7 @@ export const SeverityBadge = ({ severity, label }: { severity: Severity | string
 };
 export const ConfBadge = ({ c }: { c?: string | null }) => {
   const { s } = useI18n();
-  return <Badge variant="outline" className="text-[10px] border-white/15 text-white/60">{s.confidence}: {c || s.notMeasured}</Badge>;
+  return <Badge variant="outline" className="text-[10px] rpt-na">{s.confidence}: {c || s.notMeasured}</Badge>;
 };
 
 /** Renders a compact, factual one-line description of an evidence item. */
@@ -60,17 +52,17 @@ export const describeEvidence = (e: Evidence): string => {
 export const EvidenceList = ({ items }: { items: Evidence[] }) => (
   <div className="space-y-2">
     {items.map((e) => (
-      <details key={e.id} className="rounded-lg border border-white/10 bg-black/20 p-2 text-xs">
+      <details key={e.id} className="rounded-lg border border-[color:var(--rpt-border)] bg-[color:var(--rpt-surface-2)] p-2 text-xs">
         <summary className="cursor-pointer select-none">
-          <span className="font-mono text-blue-300">{e.id}</span>
-          <span className="mx-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase">{e.source_type}</span>
-          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px]">{e.phase}</span>
-          {e.after_interaction === true && <span className="ml-1 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] text-red-200">after click</span>}
-          {e.after_interaction === false && <span className="ml-1 rounded bg-white/5 px-1.5 py-0.5 text-[10px]">before click</span>}
-          {typeof e.t_ms === 'number' && <span className="ml-1 text-white/40">t≈{e.t_ms}ms</span>}
-          <div className="mt-1 break-all font-mono text-white/70">{describeEvidence(e)}</div>
+          <span className="font-mono text-[color:var(--rpt-accent)]">{e.id}</span>
+          <span className="mx-2 rounded bg-[color:var(--rpt-surface-2)] px-1.5 py-0.5 text-[10px] uppercase">{e.source_type}</span>
+          <span className="rounded bg-[color:var(--rpt-surface-2)] px-1.5 py-0.5 text-[10px]">{e.phase}</span>
+          {e.after_interaction === true && <span className="ml-1 rounded bg-[color:var(--rpt-attn-bg)] px-1.5 py-0.5 text-[10px] text-[color:var(--rpt-attn)]">after click</span>}
+          {e.after_interaction === false && <span className="ml-1 rounded bg-[color:var(--rpt-surface-2)] px-1.5 py-0.5 text-[10px]">before click</span>}
+          {typeof e.t_ms === 'number' && <span className="ml-1 rpt-muted">t≈{e.t_ms}ms</span>}
+          <div className="mt-1 break-all font-mono rpt-text-2">{describeEvidence(e)}</div>
         </summary>
-        <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-black/40 p-2 text-[11px] text-white/80">{JSON.stringify(e, null, 2)}</pre>
+        <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-[color:var(--rpt-surface-2)] p-2 text-[11px] rpt-text-2">{JSON.stringify(e, null, 2)}</pre>
       </details>
     ))}
   </div>
@@ -82,18 +74,18 @@ export const EvidenceButton = ({ ids, index, label }: { ids: string[]; index: Ma
   const { s, t } = useI18n();
   const [open, setOpen] = useState(false);
   const items = useMemo(() => (ids || []).map((i) => index.get(i)).filter(Boolean) as Evidence[], [ids, index]);
-  if (!ids?.length) return <span className="text-[11px] italic text-white/40">{s.noEvidence}</span>;
-  if (!items.length) return <span className="text-[11px] italic text-white/40">{t('visibility.evidenceUnavailable')}</span>;
+  if (!ids?.length) return <span className="text-[11px] italic rpt-muted">{s.noEvidence}</span>;
+  if (!items.length) return <span className="text-[11px] italic rpt-muted">{t('visibility.evidenceUnavailable')}</span>;
   const missing = ids.length - items.length;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-[11px] font-semibold text-blue-300 underline-offset-2 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="text-[11px] font-semibold text-[color:var(--rpt-accent)] underline-offset-2 hover:underline">
         {label || s.whereObserved} ({items.length})
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-3xl border-white/10 bg-slate-950 text-white">
+        <DialogContent className="rpt max-w-3xl">
           <DialogHeader><DialogTitle>{s.whereObserved}</DialogTitle></DialogHeader>
-          {missing > 0 && <p className="text-xs italic text-indigo-200">{t('visibility.evidenceMissing', { n: missing })}</p>}
+          {missing > 0 && <p className="text-xs italic rpt-muted">{t('visibility.evidenceMissing', { n: missing })}</p>}
           <ScrollArea className="max-h-[70vh] pr-3"><EvidenceList items={items} /></ScrollArea>
         </DialogContent>
       </Dialog>
