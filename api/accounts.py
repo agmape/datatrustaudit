@@ -1,7 +1,9 @@
 """Account endpoints: /api/me, /api/plans, /api/audits (history; ownership enforced on every route)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from datatrust import accounts, repository
@@ -67,3 +69,32 @@ async def delete_audit(audit_id: str, p: Principal = Depends(require_user), db: 
     db.delete(a)
     db.commit()
     return {"deleted": audit_id}
+
+
+# ---- GTM container import: analysed in memory, never stored ----
+GTM_MAX_BYTES = 5 * 1024 * 1024
+
+
+@router.post("/gtm/analyze")
+async def gtm_analyze(request: Request, audit_id: Optional[str] = Query(None), p: Principal = Depends(require_user),
+                      db: Session = Depends(get_session)):
+    import json as _json
+    from datatrust import gtm_import
+    raw = await request.body()
+    if len(raw) > GTM_MAX_BYTES:
+        raise HTTPException(status_code=413, detail={"error_code": "GTM_TOO_LARGE", "message": "File larger than 5 MB."})
+    try:
+        data = _json.loads(raw.decode("utf-8-sig"))
+    except (ValueError, UnicodeDecodeError):
+        raise HTTPException(status_code=422, detail={"error_code": "GTM_INVALID", "message": "Not a JSON file."})
+    observed = None
+    if audit_id:
+        a = _own_or_404(db, audit_id, p)
+        if a.report_gz_b64:
+            # cross-check only against what the viewer's plan already shows (no withheld tag IDs leak)
+            observed = present(repository.unpack(a.report_gz_b64), "pt-BR", p.plan).get("tags") or []
+    try:
+        return gtm_import.analyze(data, observed)
+    except gtm_import.GtmImportError as e:
+        code = "GTM_TOO_LARGE" if str(e) == "too_large" else "GTM_INVALID"
+        raise HTTPException(status_code=422, detail={"error_code": code, "message": "Not a GTM container export."})

@@ -1294,6 +1294,68 @@
           "d": "No authorisation was made."
         }
       }
+    },
+    "gtm": {
+      "title": "Import GTM container",
+      "intro": "Upload the file exported from Google Tag Manager (Admin > Export container). We show duplicated tags, tags without triggers or consent settings, and IDs the audit did not see.",
+      "choose": "Choose JSON file",
+      "analyzing": "Analysing…",
+      "privacy": "The file is analysed on the spot and is not stored.",
+      "tooLarge": "The file is larger than 5 MB.",
+      "invalid": "This file does not look like a GTM container export.",
+      "resultTitle": "Container analysis result",
+      "container": "Container",
+      "counts": "{tags} tags, {triggers} triggers, {variables} variables",
+      "noIssues": "No points of attention found in the container.",
+      "sev": {
+        "problem": "Problem",
+        "confirm": "To confirm",
+        "info": "Informational"
+      },
+      "check": {
+        "duplicate_sends": {
+          "t": "Duplicated sends ({n})",
+          "d": "Tags of the same type, for the same destination and event, fire on the same trigger. This duplicates conversions and events."
+        },
+        "duplicate_google_tag": {
+          "t": "Repeated Google configuration ({n})",
+          "d": "More than one Google tag or GA4 configuration for the same ID. Sessions and page views may be counted twice."
+        },
+        "universal_analytics": {
+          "t": "Universal Analytics tags ({n})",
+          "d": "Google shut down Universal Analytics. These tags no longer collect anything and can be removed."
+        },
+        "no_trigger": {
+          "t": "Tags without a trigger ({n})",
+          "d": "Active tags that never fire. Confirm whether they need a trigger or can be removed."
+        },
+        "consent_not_set": {
+          "t": "Consent not configured ({n})",
+          "d": "Measurement or advertising tags without consent settings in GTM. Confirm whether the cookie banner controls them another way."
+        },
+        "pii_variables": {
+          "t": "Variables with possible personal data ({n})",
+          "d": "Names that suggest email, tax ID or phone. Confirm the value is not sent unprotected to third-party tools."
+        },
+        "hardcoded": {
+          "t": "{vendor} code in custom HTML ({n})",
+          "d": "The tool's code was pasted into an HTML tag. Prefer the official template, which respects consent and is easier to maintain."
+        },
+        "paused_tags": {
+          "t": "Paused tags ({n})",
+          "d": "They do not fire. Remove the ones no longer needed to keep the container clean."
+        },
+        "unused_triggers": {
+          "t": "Unused triggers ({n})",
+          "d": "No tag uses these triggers."
+        }
+      },
+      "crossTitle": "Comparison with the selected audit",
+      "crossContainerYes": "This file's container was seen on the site.",
+      "crossContainerNo": "This file's container was not seen on the audited site.",
+      "crossNotObserved": "IDs configured in GTM and not seen in the audit:",
+      "crossOutside": "IDs seen on the site that are not in this container:",
+      "crossNote": "Not seeing an ID in this run does not prove it is absent: it may depend on page, event or consent."
     }
   }
 }

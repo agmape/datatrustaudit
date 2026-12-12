@@ -468,3 +468,18 @@ def test_demo_acceptance_on_phone_priority_copy_evidence_and_back(browser, stack
     page.get_by_text("Em resumo").wait_for(); page.wait_for_timeout(300)
     assert abs(page.evaluate("window.scrollY") - y) < 5
     ctx.close()
+
+
+def test_gtm_container_import_shows_problems_and_cross_check(browser, stack):
+    ctx, page = premium_page(browser, stack, "gtm@example.com")
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app/integracoes")
+    page.get_by_role("heading", name="Importar contêiner do GTM").wait_for(timeout=20000)
+    page.get_by_label("Escolher arquivo JSON").set_input_files(str(ROOT / "tests" / "fixtures" / "gtm" / "container_problems.json"))
+    page.get_by_text("Envios duplicados (1)").wait_for(timeout=15000)
+    txt = page.get_by_role("region", name="Resultado da análise do contêiner").inner_text()
+    assert "GA4 purchase + GA4 purchase (cópia)" in txt and "Código Meta Pixel em HTML personalizado (1)" in txt
+    assert "Comparação com a auditoria selecionada" in txt and "GTM-ABC1234" in txt
+    page.get_by_label("Escolher arquivo JSON").set_input_files(files=[{"name": "x.json", "mimeType": "application/json", "buffer": b'{"a": 1}'}])
+    page.get_by_text("não parece uma exportação de contêiner").wait_for()
+    ctx.close()

@@ -1294,6 +1294,68 @@
           "d": "Nenhuma autorização foi feita."
         }
       }
+    },
+    "gtm": {
+      "title": "Importar contêiner do GTM",
+      "intro": "Envie o arquivo exportado do Google Tag Manager (Administrador > Exportar contêiner). Mostramos tags duplicadas, sem acionador, sem consentimento configurado e IDs que a auditoria não viu.",
+      "choose": "Escolher arquivo JSON",
+      "analyzing": "Analisando…",
+      "privacy": "O arquivo é analisado na hora e não fica guardado.",
+      "tooLarge": "O arquivo passa de 5 MB.",
+      "invalid": "Este arquivo não parece uma exportação de contêiner do GTM.",
+      "resultTitle": "Resultado da análise do contêiner",
+      "container": "Contêiner",
+      "counts": "{tags} tags, {triggers} acionadores, {variables} variáveis",
+      "noIssues": "Nenhum ponto de atenção encontrado no contêiner.",
+      "sev": {
+        "problem": "Problema",
+        "confirm": "A confirmar",
+        "info": "Informativo"
+      },
+      "check": {
+        "duplicate_sends": {
+          "t": "Envios duplicados ({n})",
+          "d": "Tags do mesmo tipo, para o mesmo destino e evento, disparam no mesmo acionador. Isso duplica conversões e eventos."
+        },
+        "duplicate_google_tag": {
+          "t": "Configuração do Google repetida ({n})",
+          "d": "Mais de uma Google tag ou configuração do GA4 para o mesmo ID. Pode contar sessões e visualizações duas vezes."
+        },
+        "universal_analytics": {
+          "t": "Tags do Universal Analytics ({n})",
+          "d": "O Universal Analytics foi desligado pelo Google. Essas tags não coletam mais nada e podem ser removidas."
+        },
+        "no_trigger": {
+          "t": "Tags sem acionador ({n})",
+          "d": "Tags ativas que nunca disparam. Confirme se deveriam ter um acionador ou se podem ser removidas."
+        },
+        "consent_not_set": {
+          "t": "Consentimento não configurado ({n})",
+          "d": "Tags de mensuração ou publicidade sem configuração de consentimento no GTM. Confirme se o banner de cookies as controla de outro jeito."
+        },
+        "pii_variables": {
+          "t": "Variáveis com possível dado pessoal ({n})",
+          "d": "Nomes que lembram e-mail, CPF ou telefone. Confirme se o valor não é enviado sem proteção para ferramentas de terceiros."
+        },
+        "hardcoded": {
+          "t": "Código {vendor} em HTML personalizado ({n})",
+          "d": "O código da ferramenta foi colado em uma tag HTML. Prefira o modelo oficial, que respeita o consentimento e é mais fácil de manter."
+        },
+        "paused_tags": {
+          "t": "Tags pausadas ({n})",
+          "d": "Não disparam. Remova as que não serão mais usadas para manter o contêiner limpo."
+        },
+        "unused_triggers": {
+          "t": "Acionadores sem uso ({n})",
+          "d": "Nenhuma tag usa esses acionadores."
+        }
+      },
+      "crossTitle": "Comparação com a auditoria selecionada",
+      "crossContainerYes": "O contêiner deste arquivo foi visto no site.",
+      "crossContainerNo": "O contêiner deste arquivo não foi visto no site auditado.",
+      "crossNotObserved": "IDs configurados no GTM e não vistos na auditoria:",
+      "crossOutside": "IDs vistos no site e que não estão neste contêiner:",
+      "crossNote": "Não ver um ID nesta execução não prova que ele não exista: pode depender de página, evento ou consentimento."
     }
   }
 }

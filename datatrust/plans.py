@@ -74,7 +74,7 @@ FEATURES = [
     {"id": "deep_scan", "implemented": True},
     {"id": "visibility_by_plan", "implemented": True},
     {"id": "export_xlsx_pdf", "implemented": False},
-    {"id": "gtm_import", "implemented": False},
+    {"id": "gtm_import", "implemented": True},
     {"id": "comparison", "implemented": False},
     {"id": "integrations", "implemented": False},
     {"id": "team_seats", "implemented": False},
@@ -181,7 +181,9 @@ def entitlements(pid: str) -> Dict[str, Any]:
         "deep_scan": e["deep_scan"], "max_deep_pages": e["max_deep_pages"], "history_limit": e["history_limit"],
         "audience": e.get("audience"), "config_version": active_version(),
         # planned features: never granted until implemented
-        "gtm_import": False, "exports_full": False, "integrations": False, "comparison": False,
+        # GTM import is analysed in memory and never stored; available to every signed-in plan
+        "gtm_import": pid != ANON,
+        "exports_full": False, "integrations": False, "comparison": False,
     }
 
 
