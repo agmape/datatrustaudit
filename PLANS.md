@@ -64,4 +64,6 @@ fazem o plano efetivo cair para Free. Nada altera clientes, assinaturas, saldos 
 registrada em `admin_audit_log` (ator, horário, escopo). `plan = admin` volta ao administrador.
 
 ## Recursos ainda não implementados (não vendidos)
-Exportação XLSX/PDF, importação de contêiner GTM, comparação, integrações, assentos de equipe e pagamento.
+Importação de contêiner GTM, comparação, integrações, assentos de equipe e pagamento.
+
+Exportação Excel (XLSX) e PDF: disponível em todos os planos com conta; o arquivo traz só o que o plano já mostra.

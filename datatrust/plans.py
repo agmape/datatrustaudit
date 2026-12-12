@@ -73,7 +73,7 @@ FEATURES = [
     {"id": "history", "implemented": True},
     {"id": "deep_scan", "implemented": True},
     {"id": "visibility_by_plan", "implemented": True},
-    {"id": "export_xlsx_pdf", "implemented": False},
+    {"id": "export_xlsx_pdf", "implemented": True},
     {"id": "gtm_import", "implemented": False},
     {"id": "comparison", "implemented": False},
     {"id": "integrations", "implemented": False},
@@ -181,7 +181,9 @@ def entitlements(pid: str) -> Dict[str, Any]:
         "deep_scan": e["deep_scan"], "max_deep_pages": e["max_deep_pages"], "history_limit": e["history_limit"],
         "audience": e.get("audience"), "config_version": active_version(),
         # planned features: never granted until implemented
-        "gtm_import": False, "exports_full": False, "integrations": False, "comparison": False,
+        # Excel/PDF exports carry only what the plan already shows (visibility is applied on the server)
+        "exports_full": pid != ANON,
+        "gtm_import": False, "integrations": False, "comparison": False,
     }
 
 

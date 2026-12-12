@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ClipboardList, Copy, Download, FileJson, FileSearch, LayoutDashboard, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Copy, Download, FileJson, FileSpreadsheet, FileText, FileSearch, LayoutDashboard, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from '@/hooks/use-toast';
 import { useI18n } from '@/context/I18nContext';
 import type { AuditReport } from './types';
-import { exportEvidenceCsv, exportFindingsCsv, exportJson, summaryText } from './exporters';
+import { exportEvidenceCsv, exportFindingsCsv, exportJson, exportPdf, exportXlsx, summaryText } from './exporters';
 import { managerSummary, normalizeReport, type AdvisorItem } from './report/advisor';
 import { AREAS, useReportNav, useScrollMemory, type Area } from './report/useReportNav';
 import ManagerSummary from './report/ManagerSummary';
@@ -82,6 +82,8 @@ export default function ReportView({ r: raw }: { r: AuditReport }) {
                 <DropdownMenuItem onSelect={() => void copySummary()}><Copy className="mr-2 h-4 w-4" />{dict.copySummary}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => exportFindingsCsv(r, language)}><Download className="mr-2 h-4 w-4" />{dict.exportFindings}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => exportEvidenceCsv(r, language)}><Download className="mr-2 h-4 w-4" />{dict.exportEvidence}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void exportXlsx(r, language).catch(() => toast({ title: dict.exportError }))}><FileSpreadsheet className="mr-2 h-4 w-4" />{dict.exportXlsx}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void exportPdf(r, language).catch(() => toast({ title: dict.exportError }))}><FileText className="mr-2 h-4 w-4" />{dict.exportPdf}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => exportJson(r)}><FileJson className="mr-2 h-4 w-4" />{dict.exportJson}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
