@@ -352,9 +352,9 @@
       "passwordRequired": "Introduce tu contraseña."
     },
     "supabase": {
-      "invalid_credentials": "Correo electrónico o contraseña incorrectos.",
+      "invalid_credentials": "Correo electrónico o contraseña incorrectos. Si ya tenía una cuenta con este correo, use \"¿Olvidó su contraseña?\" para definir una nueva.",
       "email_not_confirmed": "Confirme su correo electrónico antes de iniciar sesión.",
-      "user_already_exists": "Ya existe una cuenta con este correo electrónico.",
+      "user_already_exists": "Este correo ya tiene una cuenta. La contraseña anterior sigue siendo válida: inicie sesión con ella o use \"¿Olvidó su contraseña?\" para crear una nueva.",
       "weak_password": "Contraseña débil. Use al menos 8 caracteres con letras y números.",
       "over_request_rate_limit": "Demasiados intentos. Espere unos minutos.",
       "over_email_send_rate_limit": "Demasiados correos enviados. Espere unos minutos.",

@@ -211,8 +211,8 @@ def test_login_form_errors_and_success_with_mocked_supabase(browser, stack):
     ctx.route("https://testproject.supabase.co/auth/v1/recover**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
     page = ctx.new_page(); page.goto(stack["ui"] + "/auth")
     page.get_by_label("E-mail").fill("login@example.com")
-    page.get_by_label("Senha").fill("short"); page.get_by_role("button", name="Entrar", exact=True).click()
-    assert "pelo menos 8 caracteres" in page.get_by_role("alert").inner_text()
+    page.get_by_role("button", name="Entrar", exact=True).click()                      # empty password: client-side check
+    assert "Informe sua senha" in page.get_by_role("alert").inner_text()
     page.get_by_label("Senha").fill("wrong-password-1"); page.get_by_role("button", name="Entrar", exact=True).click()
     page.get_by_text("E-mail ou senha incorretos.").wait_for()
     page.get_by_role("button", name="Esqueci minha senha").click()
@@ -224,6 +224,23 @@ def test_login_form_errors_and_success_with_mocked_supabase(browser, stack):
     page.wait_for_url(re.compile(r"/app$"), timeout=15000)
     page.get_by_text("Minhas auditorias").first.wait_for()
     page.locator("main").get_by_text("Free", exact=True).first.wait_for(timeout=15000)
+    ctx.close()
+
+
+def test_signup_with_existing_email_says_so_instead_of_account_created(browser, stack):
+    """Supabase answers a repeated sign-up with a fake success (identities=[]) and keeps the old password."""
+    ctx = new_ctx(browser, stack)
+    fake = {"id": "00000000-0000-4000-8000-000000000001", "aud": "authenticated", "role": "", "email": "dup@example.com",
+            "identities": [], "user_metadata": {}, "app_metadata": {}, "created_at": "2026-12-11T15:16:04Z"}
+    ctx.route("https://testproject.supabase.co/auth/v1/signup**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(fake)))
+    page = ctx.new_page(); page.goto(stack["ui"] + "/auth?mode=signup")
+    page.get_by_label("E-mail").fill("dup@example.com")
+    page.get_by_label("Senha", exact=True).fill("nova-senha-123"); page.get_by_label("Confirmar senha").fill("nova-senha-123")
+    page.get_by_role("button", name="Criar conta", exact=True).click()
+    page.get_by_text("Este e-mail já tem uma conta").wait_for()
+    assert page.get_by_text("Conta criada").count() == 0
+    page.get_by_role("button", name="Esqueci minha senha").click()
+    page.get_by_role("button", name="Enviar link de recuperação").wait_for()
     ctx.close()
 
 

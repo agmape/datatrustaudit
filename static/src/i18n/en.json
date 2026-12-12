@@ -352,9 +352,9 @@
       "passwordRequired": "Enter your password."
     },
     "supabase": {
-      "invalid_credentials": "Incorrect email or password.",
+      "invalid_credentials": "Incorrect email or password. If you already had an account with this email, use \"Forgot my password\" to set a new one.",
       "email_not_confirmed": "Confirm your email before signing in.",
-      "user_already_exists": "An account with this email already exists.",
+      "user_already_exists": "This email already has an account. The old password still applies: sign in with it or use \"Forgot my password\" to set a new one.",
       "weak_password": "Weak password. Use at least 8 characters with letters and numbers.",
       "over_request_rate_limit": "Too many attempts. Please wait a few minutes.",
       "over_email_send_rate_limit": "Too many emails sent. Please wait a few minutes.",

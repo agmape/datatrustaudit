@@ -352,9 +352,9 @@
       "passwordRequired": "Informe sua senha."
     },
     "supabase": {
-      "invalid_credentials": "E-mail ou senha incorretos.",
+      "invalid_credentials": "E-mail ou senha incorretos. Se você já tinha conta com este e-mail, use \"Esqueci minha senha\" para definir uma nova.",
       "email_not_confirmed": "Confirme seu e-mail antes de entrar.",
-      "user_already_exists": "Já existe uma conta com este e-mail.",
+      "user_already_exists": "Este e-mail já tem uma conta. A senha antiga continua valendo: entre com ela ou use \"Esqueci minha senha\" para criar uma nova.",
       "weak_password": "Senha fraca. Use pelo menos 8 caracteres, com letras e números.",
       "over_request_rate_limit": "Muitas tentativas. Aguarde alguns minutos.",
       "over_email_send_rate_limit": "Muitos e-mails enviados. Aguarde alguns minutos.",
