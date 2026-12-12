@@ -26,8 +26,9 @@ export default function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+  const [existingAccount, setExistingAccount] = useState(false);   // sign-up hit an e-mail that already has an account
 
-  useEffect(() => { setError(null); setInfo(null); }, [mode]);
+  useEffect(() => { setError(null); setInfo(null); setExistingAccount(false); }, [mode]);
   useEffect(() => {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
@@ -43,7 +44,7 @@ export default function AuthPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null); setInfo(null);
+    setError(null); setInfo(null); setExistingAccount(false);
     if (!validEmail) return setError(t('auth.validation.email'));
     if (mode === 'signin' && !password) return setError(t('auth.validation.passwordRequired'));
     if (mode === 'signup' && password.length < 8) return setError(t('auth.validation.password'));
@@ -55,7 +56,7 @@ export default function AuthPage() {
         if (err) setError(err === 'not_configured' ? t('auth.notConfigured') : msg(err)); else navigate(takeNext() || '/app', { replace: true });
       } else if (mode === 'signup') {
         const r = await signUp(email.trim(), password, name.trim() || undefined);
-        if (r.error) setError(r.error === 'not_configured' ? t('auth.notConfigured') : msg(r.error));
+        if (r.error) { setError(r.error === 'not_configured' ? t('auth.notConfigured') : msg(r.error)); setExistingAccount(r.error === 'user_already_exists'); }
         else if (r.needsConfirmation) setInfo(t('auth.confirmEmail')); else navigate(takeNext() || '/app', { replace: true });
       } else {
         const err = await resetPassword(email.trim());
@@ -114,6 +115,7 @@ export default function AuthPage() {
           <div className="space-y-1 text-center text-sm dt-text-muted">
             {mode === 'signin' && <><button type="button" className="underline" onClick={() => go('recover')}>{t('auth.forgot')}</button>
               <p>{t('auth.noAccount')} <button type="button" className="font-semibold text-ui-primary-text underline" onClick={() => go('signup')}>{t('auth.signUpTitle')}</button></p></>}
+            {mode === 'signup' && existingAccount && <button type="button" className="block w-full font-semibold text-ui-primary-text underline" onClick={() => go('recover')}>{t('auth.forgot')}</button>}
             {mode === 'signup' && <p>{t('auth.haveAccount')} <button type="button" className="font-semibold text-ui-primary-text underline" onClick={() => go('signin')}>{t('auth.signInTitle')}</button></p>}
             {mode === 'recover' && <button type="button" className="underline" onClick={() => go('signin')}>{t('auth.backToSignIn')}</button>}
             <p><Link to="/" className="underline">{t('nav.scan')}</Link></p>

@@ -49,7 +49,7 @@
   "home": {
     "title": "Auditoria de tags e privacidade",
     "accent": "baseada em evidências",
-    "sub": "Visitamos o site em um navegador real, testamos o comportamento antes e depois do consentimento e mostramos exatamente onde cada coisa foi observada. Se não pudermos observar, dizemos isso.",
+    "sub": "Acessamos o site em um navegador real, testamos seu comportamento antes e depois do consentimento e indicamos exatamente onde fizemos cada observação. Quando algo não pode ser observado, deixamos isso explícito.",
     "f1t": "Evidência para cada afirmação",
     "f1d": "Requisições de rede, cookies, dataLayer, gtag/fbq e código-fonte — cada achado aponta para a evidência coletada.",
     "f2t": "Consentimento testado de verdade",
@@ -353,9 +353,9 @@
       "passwordRequired": "Informe sua senha."
     },
     "supabase": {
-      "invalid_credentials": "E-mail ou senha incorretos.",
+      "invalid_credentials": "E-mail ou senha incorretos. Se você já tinha conta com este e-mail, use \"Esqueci minha senha\" para definir uma nova.",
       "email_not_confirmed": "Confirme seu e-mail antes de entrar.",
-      "user_already_exists": "Já existe uma conta com este e-mail.",
+      "user_already_exists": "Este e-mail já tem uma conta. A senha antiga continua valendo: entre com ela ou use \"Esqueci minha senha\" para criar uma nova.",
       "weak_password": "Senha fraca. Use pelo menos 8 caracteres, com letras e números.",
       "over_request_rate_limit": "Muitas tentativas. Aguarde alguns minutos.",
       "over_email_send_rate_limit": "Muitos e-mails enviados. Aguarde alguns minutos.",
