@@ -75,7 +75,7 @@ FEATURES = [
     {"id": "visibility_by_plan", "implemented": True},
     {"id": "export_xlsx_pdf", "implemented": True},
     {"id": "gtm_import", "implemented": True},
-    {"id": "comparison", "implemented": False},
+    {"id": "comparison", "implemented": True},
     {"id": "integrations", "implemented": False},
     {"id": "team_seats", "implemented": False},
     {"id": "billing", "implemented": False},
@@ -184,8 +184,10 @@ def entitlements(pid: str) -> Dict[str, Any]:
         "exports_full": pid != ANON,
         # GTM import is analysed in memory and never stored; available to every signed-in plan
         "gtm_import": pid != ANON,
+        # comparison of two runs of the same scope (history page); both reports follow the plan's visibility
+        "comparison": pid != ANON,
         # planned features: never granted until implemented
-        "integrations": False, "comparison": False,
+        "integrations": False,
     }
 
 

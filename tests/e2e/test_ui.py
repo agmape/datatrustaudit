@@ -497,3 +497,18 @@ def test_gtm_container_import_shows_problems_and_cross_check(browser, stack):
     page.get_by_label("Escolher arquivo JSON").set_input_files(files=[{"name": "x.json", "mimeType": "application/json", "buffer": b'{"a": 1}'}])
     page.get_by_text("não parece uma exportação de contêiner").wait_for()
     ctx.close()
+
+
+def test_history_comparison_is_available_to_signed_in_users(browser, stack):
+    ctx, page = premium_page(browser, stack, "compare@example.com")
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app/historico")
+    boxes = page.get_by_role("checkbox", name=re.compile(r"Selecionar .* para comparar"))
+    boxes.first.wait_for(timeout=20000)
+    boxes.nth(0).check(); boxes.nth(1).check()
+    page.get_by_role("button", name="Comparar", exact=True).click()
+    page.wait_for_url(re.compile(r"/app/historico/comparar\?a="))
+    page.get_by_role("heading", name="Comparar auditorias").first.wait_for(timeout=20000)
+    assert page.get_by_text("Comparação indisponível no seu plano").count() == 0
+    ctx.close()

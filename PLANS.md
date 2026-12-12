@@ -64,7 +64,9 @@ fazem o plano efetivo cair para Free. Nada altera clientes, assinaturas, saldos 
 registrada em `admin_audit_log` (ator, horário, escopo). `plan = admin` volta ao administrador.
 
 ## Recursos ainda não implementados (não vendidos)
-Comparação, integrações, assentos de equipe e pagamento.
+Integrações, assentos de equipe e pagamento.
+
+Comparação entre duas auditorias do mesmo escopo (/app/historico/comparar): todos os planos com conta.
 
 Exportação Excel (XLSX) e PDF: disponível em todos os planos com conta; o arquivo traz só o que o plano já mostra.
 
