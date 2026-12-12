@@ -439,6 +439,20 @@ def test_exports_are_real_files_with_masked_content_and_no_formula_injection(bro
     data = json.loads(Path(d3.value.path()).read_text(encoding="utf-8"))
     assert data["contract_version"] == "1.0" and data["language"] == "pt-BR" and len(data["evidence"]) > 0
     assert "multa" not in json.dumps(data, ensure_ascii=False).lower().replace("nenhuma multa ou dano é estimado", "")
+    import zipfile
+    with page.expect_download() as d4:
+        export("Planilha Excel (XLSX)")
+    assert d4.value.suggested_filename.endswith(".xlsx")
+    with zipfile.ZipFile(d4.value.path()) as z:
+        wb = z.read("xl/workbook.xml").decode()
+        assert all(f'name="{n}"' in wb for n in ("Resumo", "Achados", "Evidências"))
+        sheets = "".join(z.read(n).decode() for n in z.namelist() if n.startswith("xl/worksheets/"))
+        strings = z.read("xl/sharedStrings.xml").decode() if "xl/sharedStrings.xml" in z.namelist() else ""
+    assert "<f>" not in sheets and "<f " not in sheets                                      # no formula reaches the workbook
+    import html; assert "'=HYPERLINK" in html.unescape(strings + sheets)                                            # hostile cell kept as neutralised text
+    with page.expect_download() as d5:
+        export("Relatório PDF")
+    assert d5.value.suggested_filename.endswith(".pdf") and Path(d5.value.path()).read_bytes()[:5] == b"%PDF-"
     ctx.close()
 
 

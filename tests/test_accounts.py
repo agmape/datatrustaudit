@@ -67,7 +67,7 @@ def test_plan_matrix_launch_offer_in_cents():
     assert by["free"]["daily_limit"] == 1 and by["pro"]["daily_limit"] is None
     assert m["billing"]["enabled"] is False
     unimpl = {f["id"] for f in m["features"] if not f["implemented"]}
-    assert {"export_xlsx_pdf", "comparison", "integrations", "billing", "team_seats"} <= unimpl and "gtm_import" not in unimpl
+    assert {"comparison", "integrations", "billing", "team_seats"} <= unimpl and not {"export_xlsx_pdf", "gtm_import"} & unimpl
     adm = entitlements("admin")
     assert adm["analyses_per_month"] is None and adm["domains_per_period"] is None and adm["visibility"] == 1.0
 
