@@ -1211,7 +1211,7 @@
     },
     "plan": {
       "desc": "Tarefas que saem dos achados, com o que fazer, por que e como validar.",
-      "persistNote": "Responsável e status de tarefas ainda não são salvos nesta versão. Marcar algo como feito também não provaria a correção: depois de corrigir, revalide com uma nova auditoria.",
+      "persistNote": "Responsável e status ficam salvos nesta auditoria. Marcar como feito não prova a correção: depois de corrigir, revalide com uma nova auditoria.",
       "actionsTitle": "Ações ({n})",
       "why": "Por quê:",
       "validate": "Como validar",
@@ -1222,7 +1222,17 @@
       "revalidate": "Revalidar com nova auditoria",
       "revalidateTitle": "Iniciar uma nova auditoria?",
       "revalidateText": "Vamos analisar {site} de novo, com os mesmos parâmetros. Isso usa uma análise do seu plano.",
-      "revalidateConfirm": "Iniciar auditoria"
+      "revalidateConfirm": "Iniciar auditoria",
+      "owner": "Responsável",
+      "ownerPlaceholder": "Quem vai resolver",
+      "status": "Status",
+      "st_todo": "A fazer",
+      "st_doing": "Em andamento",
+      "st_done": "Feito",
+      "saving": "Salvando…",
+      "saved": "Salvo",
+      "saveError": "Não foi possível salvar. Tente de novo.",
+      "progress": "{done} de {n} feitas"
     },
     "hist": {
       "desc": "Auditorias anteriores, relatórios e comparação entre execuções do mesmo escopo.",

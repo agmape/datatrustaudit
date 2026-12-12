@@ -66,3 +66,32 @@ export const scopeKey = (a: Pick<AuditRow, 'url' | 'mode'>) => {
   try { const u = new URL(a.url); return `${a.mode}|${u.protocol}//${u.host.toLowerCase()}${u.pathname.replace(/\/+$/, '')}${u.search}`; }
   catch { return `${a.mode}|${a.url.replace(/\/+$/, '')}`; }
 };
+
+/** Owner and status of action-plan tasks, saved per audit on the server (GET/PUT /api/audits/:id/tasks). */
+export type TaskStatus = 'todo' | 'doing' | 'done';
+export interface SavedTask { key: string; owner: string | null; status: TaskStatus; note?: string | null; updated_at?: string | null }
+
+export function useAuditTasksQuery(id: string | null | undefined) {
+  const { me, session } = useAuth();
+  const uid = me?.user.id ?? session?.user.id ?? 'anon';
+  return useQuery({
+    queryKey: ['audit-tasks', uid, id],
+    queryFn: ({ signal }) => apiFetch<{ audit_id: string; tasks: SavedTask[] }>(`/api/audits/${id}/tasks`, { signal }),
+    enabled: !!session && !!id,
+    staleTime: 60_000,
+  });
+}
+
+export function useSaveTask(auditId: string | null | undefined) {
+  const qc = useQueryClient();
+  const { me, session } = useAuth();
+  const uid = me?.user.id ?? session?.user.id ?? 'anon';
+  return useCallback(async (key: string, value: { owner: string | null; status: TaskStatus }) => {
+    const saved = await apiFetch<SavedTask>(`/api/audits/${auditId}/tasks/${encodeURIComponent(key)}`, { method: 'PUT', json: value });
+    qc.setQueryData(['audit-tasks', uid, auditId], (old: { audit_id: string; tasks: SavedTask[] } | undefined) => {
+      const rest = (old?.tasks ?? []).filter((t) => t.key !== key);
+      return { audit_id: auditId as string, tasks: [...rest, saved] };
+    });
+    return saved;
+  }, [qc, uid, auditId]);
+}

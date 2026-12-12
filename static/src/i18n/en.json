@@ -1211,7 +1211,7 @@
     },
     "plan": {
       "desc": "Tasks derived from the findings, with what to do, why and how to validate.",
-      "persistNote": "Owner and task status are not saved in this version yet. Marking something done would not prove the fix either: after fixing, revalidate with a new audit.",
+      "persistNote": "Owner and status are saved for this audit. Marking a task done does not prove the fix: after fixing, revalidate with a new audit.",
       "actionsTitle": "Actions ({n})",
       "why": "Why:",
       "validate": "How to validate",
@@ -1222,7 +1222,17 @@
       "revalidate": "Revalidate with a new audit",
       "revalidateTitle": "Start a new audit?",
       "revalidateText": "We will analyse {site} again with the same settings. This uses one analysis of your plan.",
-      "revalidateConfirm": "Start audit"
+      "revalidateConfirm": "Start audit",
+      "owner": "Owner",
+      "ownerPlaceholder": "Who will fix it",
+      "status": "Status",
+      "st_todo": "To do",
+      "st_doing": "In progress",
+      "st_done": "Done",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveError": "Could not save. Try again.",
+      "progress": "{done} of {n} done"
     },
     "hist": {
       "desc": "Past audits, reports and comparison between runs with the same scope.",

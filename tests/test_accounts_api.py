@@ -237,6 +237,29 @@ def test_history_reopen_and_cross_user_isolation(env):
     assert env.client.get(f"/api/audits/{audit_id}", headers=ha).status_code == 404
 
 
+def test_action_task_owner_and_status_are_saved_per_owner(env):
+    _, ha = env.user("a@example.com")
+    _, hb = env.user("b@example.com")
+    audit_id = env.scan(ha).json()["audit_id"]
+    assert env.client.get(f"/api/audits/{audit_id}/tasks", headers=ha).json()["tasks"] == []
+    r = env.client.put(f"/api/audits/{audit_id}/tasks/consent-gating", headers=ha,
+                       json={"owner": " Equipe de dev ", "status": "doing"})
+    assert r.status_code == 200 and r.json()["owner"] == "Equipe de dev" and r.json()["status"] == "doing"
+    env.client.put(f"/api/audits/{audit_id}/tasks/consent-gating", headers=ha, json={"owner": "Ana", "status": "done"})
+    tasks = env.client.get(f"/api/audits/{audit_id}/tasks", headers=ha).json()["tasks"]
+    assert [(t["key"], t["owner"], t["status"]) for t in tasks] == [("consent-gating", "Ana", "done")]
+    assert env.client.put(f"/api/audits/{audit_id}/tasks/x", headers=ha, json={"status": "finished"}).status_code == 422
+    # another user can neither read nor write the tasks (404, like the audit)
+    assert env.client.get(f"/api/audits/{audit_id}/tasks", headers=hb).status_code == 404
+    assert env.client.put(f"/api/audits/{audit_id}/tasks/consent-gating", headers=hb, json={"status": "todo"}).status_code == 404
+    assert env.client.get(f"/api/audits/{audit_id}/tasks").status_code == 401
+    # deleting the audit deletes its tasks
+    assert env.client.delete(f"/api/audits/{audit_id}", headers=ha).status_code == 200
+    from datatrust.models import ActionTask
+    with env.S() as s:
+        assert s.query(ActionTask).count() == 0
+
+
 def test_reopen_in_other_language(env):
     _, h = env.user()
     audit_id = env.scan(h).json()["audit_id"]

@@ -109,3 +109,17 @@ class AdminTestContext(Base):
     subscription_state: Mapped[str] = mapped_column(String, nullable=False, default="active")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class ActionTask(Base):
+    __tablename__ = "action_tasks"
+    __table_args__ = (UniqueConstraint("audit_id", "task_key", name="uq_action_task"),)
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    user_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    audit_id: Mapped[str] = mapped_column(String, nullable=False)
+    task_key: Mapped[str] = mapped_column(String, nullable=False)
+    owner: Mapped[Optional[str]] = mapped_column(String)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="todo")    # todo | doing | done
+    note: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Info, RotateCcw } from 'lucide-react';
 import AppShell from '@/components/app/AppShell';
@@ -8,11 +8,45 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { CopyButton } from '@/components/audit/report/ui';
 import { managerSummary, normalizeReport, planMessage, type AdvisorItem } from '@/components/audit/report/advisor';
 import { useI18n } from '@/context/I18nContext';
-import { useAuditReportQuery } from '@/lib/audits';
+import { useAuditReportQuery, useAuditTasksQuery, useSaveTask, type SavedTask, type TaskStatus } from '@/lib/audits';
 import { ACTIVE, useRun } from '@/features/run/RunContext';
 import { StateBadge } from './Diagnostics';
 
-function Task({ it, n, auditId, question }: { it: AdvisorItem; n: number; auditId: string; question?: boolean }) {
+type Saver = (key: string, value: { owner: string | null; status: TaskStatus }) => Promise<SavedTask>;
+
+/** Owner + status of one task, saved on the server for this audit. */
+function TaskTracker({ taskKey, saved, save }: { taskKey: string; saved?: SavedTask; save: Saver }) {
+  const { t } = useI18n();
+  const [owner, setOwner] = useState(saved?.owner ?? '');
+  const [status, setStatus] = useState<TaskStatus>(saved?.status ?? 'todo');
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  useEffect(() => { setOwner(saved?.owner ?? ''); setStatus(saved?.status ?? 'todo'); }, [saved?.owner, saved?.status]);
+  const labels: Record<TaskStatus, string> = { todo: t('ui.plan.st_todo'), doing: t('ui.plan.st_doing'), done: t('ui.plan.st_done') };
+  const persist = async (next: { owner: string; status: TaskStatus }) => {
+    if ((next.owner.trim() || null) === (saved?.owner ?? null) && next.status === (saved?.status ?? 'todo')) return;
+    setState('saving');
+    try { await save(taskKey, { owner: next.owner.trim() || null, status: next.status }); setState('saved'); }
+    catch { setState('error'); }
+  };
+  return (
+    <div className="mt-4 flex flex-wrap items-end gap-3">
+      <label className="text-sm"><span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ui-muted">{t('ui.plan.owner')}</span>
+        <input className="ui-input w-56 px-3 text-sm" value={owner} maxLength={120}
+          placeholder={t('ui.plan.ownerPlaceholder')} onChange={(e) => setOwner(e.target.value)}
+          onBlur={() => void persist({ owner, status })} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></label>
+      <label className="text-sm"><span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ui-muted">{t('ui.plan.status')}</span>
+        <select className="ui-input w-auto px-3 text-sm" value={status}
+          onChange={(e) => { const v = e.target.value as TaskStatus; setStatus(v); void persist({ owner, status: v }); }}>
+          {(['todo', 'doing', 'done'] as TaskStatus[]).map((v) => <option key={v} value={v}>{labels[v]}</option>)}
+        </select></label>
+      <span role="status" className={`pb-3 text-xs ${state === 'error' ? 'text-red-500' : 'text-ui-muted'}`}>
+        {state === 'saving' ? t('ui.plan.saving') : state === 'saved' ? t('ui.plan.saved') : state === 'error' ? t('ui.plan.saveError') : ''}
+      </span>
+    </div>
+  );
+}
+
+function Task({ it, n, auditId, question, saved, save }: { it: AdvisorItem; n: number; auditId: string; question?: boolean; saved?: SavedTask; save: Saver }) {
   const { t } = useI18n();
   return (
     <li className="ui-surface p-5 sm:p-6">
@@ -33,6 +67,7 @@ function Task({ it, n, auditId, question }: { it: AdvisorItem; n: number; auditI
           <Link to={`/app/diagnosticos?auditoria=${auditId}&achado=${encodeURIComponent(it.primary.id)}`} className="ui-link mt-4 inline-flex items-center gap-1 text-sm">
             {t('ui.plan.origin', { id: it.primary.id })}<ArrowUpRight className="h-4 w-4" aria-hidden />
           </Link>
+          <TaskTracker taskKey={it.key} saved={saved} save={save} />
         </div>
       </div>
     </li>
@@ -49,6 +84,9 @@ export default function ActionPlanPage() {
   const r = useMemo(() => (rep.data ? normalizeReport(rep.data) : null), [rep.data]);
   const s = useMemo(() => (r ? managerSummary(r, language) : null), [r, language]);
   const [confirm, setConfirm] = useState(false);
+  const tasksQ = useAuditTasksQuery(selected?.id);
+  const save = useSaveTask(selected?.id);
+  const savedBy = useMemo(() => new Map((tasksQ.data?.tasks ?? []).map((x) => [x.key, x])), [tasksQ.data]);
   const actions = s ? s.items.filter((i) => i.kind === 'priority') : [];
   const questions = s?.questions ?? [];
   const date = r ? formatDay(r.finished_at || r.started_at) : '';
@@ -79,16 +117,17 @@ export default function ActionPlanPage() {
           <p className="flex items-start gap-2 rounded-[12px] border border-ui-border bg-ui-soft px-4 py-3 text-sm text-ui-text-2"><Info className="mt-0.5 h-4 w-4 shrink-0 text-ui-primary-text" aria-hidden />{t('ui.plan.persistNote')}</p>
 
           <section aria-labelledby="pa-title">
-            <h2 id="pa-title" className="mb-3 text-base font-bold">{t('ui.plan.actionsTitle', { n: actions.length })}</h2>
+            <h2 id="pa-title" className="mb-3 text-base font-bold">{t('ui.plan.actionsTitle', { n: actions.length })}
+              {actions.length > 0 && <span className="ml-2 text-sm font-normal text-ui-muted">{t('ui.plan.progress', { done: actions.filter((a) => savedBy.get(a.key)?.status === 'done').length, n: actions.length })}</span>}</h2>
             {actions.length === 0 ? <EmptyState title={s.scanFailed ? t('r2.noPrioritiesFailed') : t('r2.planEmpty')} text={questions.length ? t('ui.plan.onlyQuestions') : undefined} />
-              : <ol className="space-y-4">{actions.map((it, i) => <Task key={it.key} it={it} n={i + 1} auditId={selected.id} />)}</ol>}
+              : <ol className="space-y-4">{actions.map((it, i) => <Task key={it.key} it={it} n={i + 1} auditId={selected.id} saved={savedBy.get(it.key)} save={save} />)}</ol>}
           </section>
 
           {questions.length > 0 && (
             <section aria-labelledby="pq-title">
               <h2 id="pq-title" className="mb-1 text-base font-bold">{t('r2.questionsTitle')}</h2>
               <p className="mb-3 text-sm text-ui-muted">{t('r2.questionsIntro')}</p>
-              <ol className="space-y-4">{questions.map((it, i) => <Task key={it.key} it={it} n={actions.length + i + 1} auditId={selected.id} question />)}</ol>
+              <ol className="space-y-4">{questions.map((it, i) => <Task key={it.key} it={it} n={actions.length + i + 1} auditId={selected.id} question saved={savedBy.get(it.key)} save={save} />)}</ol>
             </section>
           )}
         </div>

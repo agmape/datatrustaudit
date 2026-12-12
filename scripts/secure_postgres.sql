@@ -11,7 +11,8 @@ DECLARE
 BEGIN
     FOREACH table_name IN ARRAY ARRAY[
         'schema_migrations', 'profiles', 'subscriptions', 'audits',
-        'credit_ledger', 'admin_audit_log', 'plan_config_versions', 'admin_test_contexts'
+        'credit_ledger', 'admin_audit_log', 'plan_config_versions', 'admin_test_contexts',
+        'action_tasks'
     ] LOOP
         EXECUTE format('REVOKE ALL ON TABLE public.%I FROM PUBLIC, anon, authenticated', table_name);
         EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', table_name);

@@ -32,7 +32,7 @@ Confira em `https://<backend>/health`.
 Em produção, use uma conta exclusiva `datatrust_runtime`, sem privilégios de administrador,
 criação de bancos/esquemas/roles ou bypass de RLS. A senha fica apenas na variável
 `DATABASE_URL` do servidor. Depois de criar essa conta, aplique `scripts/secure_postgres.sql`
-como proprietário do banco: ele limita a conta às oito tabelas do DataTrust, habilita RLS
+como proprietário do banco: ele limita a conta às nove tabelas do DataTrust, habilita RLS
 e remove o acesso direto de `anon` e `authenticated` a essas tabelas. Os dados passam pela API
 FastAPI, que verifica o JWT e a propriedade de cada auditoria. Os registros existentes são preservados.
 
