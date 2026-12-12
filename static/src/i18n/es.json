@@ -1211,7 +1211,7 @@
     },
     "plan": {
       "desc": "Tareas derivadas de los hallazgos, con qué hacer, por qué y cómo validar.",
-      "persistNote": "El responsable y el estado de las tareas todavía no se guardan en esta versión. Marcar algo como hecho tampoco probaría la corrección: después de corregir, revalide con una nueva auditoría.",
+      "persistNote": "El responsable y el estado se guardan en esta auditoría. Marcar como hecha no prueba la corrección: después de corregir, valide con una nueva auditoría.",
       "actionsTitle": "Acciones ({n})",
       "why": "Por qué:",
       "validate": "Cómo validar",
@@ -1222,7 +1222,17 @@
       "revalidate": "Revalidar con una nueva auditoría",
       "revalidateTitle": "¿Iniciar una nueva auditoría?",
       "revalidateText": "Analizaremos {site} de nuevo con los mismos parámetros. Esto usa un análisis de su plan.",
-      "revalidateConfirm": "Iniciar auditoría"
+      "revalidateConfirm": "Iniciar auditoría",
+      "owner": "Responsable",
+      "ownerPlaceholder": "Quién lo resolverá",
+      "status": "Estado",
+      "st_todo": "Pendiente",
+      "st_doing": "En curso",
+      "st_done": "Hecha",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "saveError": "No se pudo guardar. Inténtelo de nuevo.",
+      "progress": "{done} de {n} hechas"
     },
     "hist": {
       "desc": "Auditorías anteriores, informes y comparación entre ejecuciones con el mismo alcance.",

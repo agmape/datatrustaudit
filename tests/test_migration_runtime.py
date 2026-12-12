@@ -13,6 +13,6 @@ def test_current_database_needs_no_ddl_on_restart(fresh_db):
     try:
         assert dtdb.run_migrations(fresh_db) == []
         with fresh_db.connect() as conn:
-            assert conn.exec_driver_sql("SELECT COUNT(*) FROM schema_migrations").scalar_one() == 2
+            assert conn.exec_driver_sql("SELECT COUNT(*) FROM schema_migrations").scalar_one() == len(list(dtdb.MIGRATIONS_DIR.glob("*.sql")))
     finally:
         event.remove(fresh_db, "before_cursor_execute", deny_ddl)

@@ -468,3 +468,20 @@ def test_demo_acceptance_on_phone_priority_copy_evidence_and_back(browser, stack
     page.get_by_text("Em resumo").wait_for(); page.wait_for_timeout(300)
     assert abs(page.evaluate("window.scrollY") - y) < 5
     ctx.close()
+
+
+def test_action_plan_owner_and_status_survive_a_reload(browser, stack):
+    ctx, page = premium_page(browser, stack, "tasks@example.com")
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app/plano")
+    first = page.get_by_label("Responsável").first
+    first.wait_for(timeout=20000)
+    first.fill("Equipe de dev"); first.press("Enter")
+    page.get_by_text("Salvo").first.wait_for()
+    page.get_by_label("Status").first.select_option("done")
+    page.get_by_text(re.compile(r"1 de \d+ feitas")).wait_for()
+    page.reload()
+    page.get_by_label("Responsável").first.wait_for(timeout=20000)
+    assert page.get_by_label("Responsável").first.input_value() == "Equipe de dev"
+    assert page.get_by_label("Status").first.input_value() == "done"
+    ctx.close()

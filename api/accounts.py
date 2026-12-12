@@ -1,13 +1,18 @@
 """Account endpoints: /api/me, /api/plans, /api/audits (history; ownership enforced on every route)."""
 from __future__ import annotations
 
+import uuid
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from datatrust import accounts, repository
 from datatrust.auth import Principal, require_user
 from datatrust.db import get_session
-from datatrust.models import Audit
+from datatrust.models import ActionTask, Audit, utcnow
 from datatrust.plans import entitlements, plan_matrix
 from api.audit import present
 
@@ -64,6 +69,48 @@ async def get_audit(audit_id: str, language: str = Query("pt-BR"), p: Principal 
 @router.delete("/audits/{audit_id}")
 async def delete_audit(audit_id: str, p: Principal = Depends(require_user), db: Session = Depends(get_session)):
     a = _own_or_404(db, audit_id, p)
+    db.execute(delete(ActionTask).where(ActionTask.audit_id == a.id, ActionTask.user_id == p.user_id))
     db.delete(a)
     db.commit()
     return {"deleted": audit_id}
+
+
+# ---- action-plan tasks: owner + status, saved per audit (ownership enforced like the audit itself) ----
+TASK_STATUSES = ("todo", "doing", "done")
+
+
+class TaskUpdate(BaseModel):
+    owner: Optional[str] = Field(None, max_length=120)
+    status: str = Field("todo", pattern="^(todo|doing|done)$")
+    note: Optional[str] = Field(None, max_length=2000)
+
+
+def _task_out(t: ActionTask) -> dict:
+    return {"key": t.task_key, "owner": t.owner, "status": t.status, "note": t.note,
+            "updated_at": t.updated_at.isoformat() if t.updated_at else None}
+
+
+@router.get("/audits/{audit_id}/tasks")
+async def list_tasks(audit_id: str, p: Principal = Depends(require_user), db: Session = Depends(get_session)):
+    a = _own_or_404(db, audit_id, p)
+    rows = db.execute(select(ActionTask).where(ActionTask.audit_id == a.id, ActionTask.user_id == p.user_id)).scalars()
+    return {"audit_id": a.id, "tasks": [_task_out(t) for t in rows]}
+
+
+@router.put("/audits/{audit_id}/tasks/{task_key}")
+async def save_task(audit_id: str, task_key: str, body: TaskUpdate, p: Principal = Depends(require_user),
+                    db: Session = Depends(get_session)):
+    a = _own_or_404(db, audit_id, p)
+    if not task_key or len(task_key) > 300:
+        raise HTTPException(status_code=422, detail={"error_code": "INVALID_TASK", "message": "Invalid task key."})
+    t = db.execute(select(ActionTask).where(ActionTask.audit_id == a.id, ActionTask.task_key == task_key)).scalar_one_or_none()
+    now = utcnow()
+    if t is None:
+        t = ActionTask(id=str(uuid.uuid4()), user_id=p.user_id, audit_id=a.id, task_key=task_key, created_at=now)
+        db.add(t)
+    t.owner = (body.owner or "").strip() or None
+    t.status = body.status
+    t.note = (body.note or "").strip() or None
+    t.updated_at = now
+    db.commit()
+    return _task_out(t)
