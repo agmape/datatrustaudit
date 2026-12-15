@@ -439,6 +439,20 @@ def test_exports_are_real_files_with_masked_content_and_no_formula_injection(bro
     data = json.loads(Path(d3.value.path()).read_text(encoding="utf-8"))
     assert data["contract_version"] == "1.0" and data["language"] == "pt-BR" and len(data["evidence"]) > 0
     assert "multa" not in json.dumps(data, ensure_ascii=False).lower().replace("nenhuma multa ou dano é estimado", "")
+    import zipfile
+    with page.expect_download() as d4:
+        export("Planilha Excel (XLSX)")
+    assert d4.value.suggested_filename.endswith(".xlsx")
+    with zipfile.ZipFile(d4.value.path()) as z:
+        wb = z.read("xl/workbook.xml").decode()
+        assert all(f'name="{n}"' in wb for n in ("Resumo", "Achados", "Evidências"))
+        sheets = "".join(z.read(n).decode() for n in z.namelist() if n.startswith("xl/worksheets/"))
+        strings = z.read("xl/sharedStrings.xml").decode() if "xl/sharedStrings.xml" in z.namelist() else ""
+    assert "<f>" not in sheets and "<f " not in sheets                                      # no formula reaches the workbook
+    import html; assert "'=HYPERLINK" in html.unescape(strings + sheets)                                            # hostile cell kept as neutralised text
+    with page.expect_download() as d5:
+        export("Relatório PDF")
+    assert d5.value.suggested_filename.endswith(".pdf") and Path(d5.value.path()).read_bytes()[:5] == b"%PDF-"
     ctx.close()
 
 
@@ -467,4 +481,34 @@ def test_demo_acceptance_on_phone_priority_copy_evidence_and_back(browser, stack
     page.get_by_role("button", name=re.compile("^Voltar para")).click()
     page.get_by_text("Em resumo").wait_for(); page.wait_for_timeout(300)
     assert abs(page.evaluate("window.scrollY") - y) < 5
+    ctx.close()
+
+
+def test_gtm_container_import_shows_problems_and_cross_check(browser, stack):
+    ctx, page = premium_page(browser, stack, "gtm@example.com")
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app/integracoes")
+    page.get_by_role("heading", name="Importar contêiner do GTM").wait_for(timeout=20000)
+    page.get_by_label("Escolher arquivo JSON").set_input_files(str(ROOT / "tests" / "fixtures" / "gtm" / "container_problems.json"))
+    page.get_by_text("Envios duplicados (1)").wait_for(timeout=15000)
+    txt = page.get_by_role("region", name="Resultado da análise do contêiner").inner_text()
+    assert "GA4 purchase + GA4 purchase (cópia)" in txt and "Código Meta Pixel em HTML personalizado (1)" in txt
+    assert "Comparação com a auditoria selecionada" in txt and "GTM-ABC1234" in txt
+    page.get_by_label("Escolher arquivo JSON").set_input_files(files=[{"name": "x.json", "mimeType": "application/json", "buffer": b'{"a": 1}'}])
+    page.get_by_text("não parece uma exportação de contêiner").wait_for()
+    ctx.close()
+
+
+def test_history_comparison_is_available_to_signed_in_users(browser, stack):
+    ctx, page = premium_page(browser, stack, "compare@example.com")
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app"); run_scan_ui(page)
+    page.goto(stack["ui"] + "/app/historico")
+    boxes = page.get_by_role("checkbox", name=re.compile(r"Selecionar .* para comparar"))
+    boxes.first.wait_for(timeout=20000)
+    boxes.nth(0).check(); boxes.nth(1).check()
+    page.get_by_role("button", name="Comparar", exact=True).click()
+    page.wait_for_url(re.compile(r"/app/historico/comparar\?a="))
+    page.get_by_role("heading", name="Comparar auditorias").first.wait_for(timeout=20000)
+    assert page.get_by_text("Comparação indisponível no seu plano").count() == 0
     ctx.close()

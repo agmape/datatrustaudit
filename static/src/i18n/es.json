@@ -126,6 +126,9 @@
   "unknown": "No verificado",
   "exportJson": "Exportar JSON",
   "exportFindings": "Hallazgos (CSV)",
+  "exportXlsx": "Hoja de Excel (XLSX)",
+  "exportPdf": "Informe PDF",
+  "exportError": "No se pudo generar el archivo. Inténtelo de nuevo.",
   "exportEvidence": "Evidencias (CSV)",
   "copySummary": "Copiar resumen",
   "noTags": "Ninguna tecnología de seguimiento con evidencia en esta prueba.",
@@ -1294,6 +1297,68 @@
           "d": "No se hizo ninguna autorización."
         }
       }
+    },
+    "gtm": {
+      "title": "Importar contenedor de GTM",
+      "intro": "Envíe el archivo exportado de Google Tag Manager (Administrar > Exportar contenedor). Mostramos etiquetas duplicadas, sin activador o sin consentimiento configurado, e IDs que la auditoría no vio.",
+      "choose": "Elegir archivo JSON",
+      "analyzing": "Analizando…",
+      "privacy": "El archivo se analiza en el momento y no se guarda.",
+      "tooLarge": "El archivo supera los 5 MB.",
+      "invalid": "Este archivo no parece una exportación de contenedor de GTM.",
+      "resultTitle": "Resultado del análisis del contenedor",
+      "container": "Contenedor",
+      "counts": "{tags} etiquetas, {triggers} activadores, {variables} variables",
+      "noIssues": "No se encontraron puntos de atención en el contenedor.",
+      "sev": {
+        "problem": "Problema",
+        "confirm": "Por confirmar",
+        "info": "Informativo"
+      },
+      "check": {
+        "duplicate_sends": {
+          "t": "Envíos duplicados ({n})",
+          "d": "Etiquetas del mismo tipo, para el mismo destino y evento, se disparan con el mismo activador. Esto duplica conversiones y eventos."
+        },
+        "duplicate_google_tag": {
+          "t": "Configuración de Google repetida ({n})",
+          "d": "Más de una etiqueta de Google o configuración de GA4 para el mismo ID. Puede contar sesiones y vistas dos veces."
+        },
+        "universal_analytics": {
+          "t": "Etiquetas de Universal Analytics ({n})",
+          "d": "Google desactivó Universal Analytics. Estas etiquetas ya no recopilan nada y pueden eliminarse."
+        },
+        "no_trigger": {
+          "t": "Etiquetas sin activador ({n})",
+          "d": "Etiquetas activas que nunca se disparan. Confirme si necesitan un activador o si pueden eliminarse."
+        },
+        "consent_not_set": {
+          "t": "Consentimiento no configurado ({n})",
+          "d": "Etiquetas de medición o publicidad sin configuración de consentimiento en GTM. Confirme si el banner de cookies las controla de otra forma."
+        },
+        "pii_variables": {
+          "t": "Variables con posible dato personal ({n})",
+          "d": "Nombres que sugieren correo, documento o teléfono. Confirme que el valor no se envía sin protección a herramientas de terceros."
+        },
+        "hardcoded": {
+          "t": "Código de {vendor} en HTML personalizado ({n})",
+          "d": "El código de la herramienta se pegó en una etiqueta HTML. Prefiera la plantilla oficial, que respeta el consentimiento y es más fácil de mantener."
+        },
+        "paused_tags": {
+          "t": "Etiquetas pausadas ({n})",
+          "d": "No se disparan. Elimine las que ya no se usarán para mantener el contenedor limpio."
+        },
+        "unused_triggers": {
+          "t": "Activadores sin uso ({n})",
+          "d": "Ninguna etiqueta usa estos activadores."
+        }
+      },
+      "crossTitle": "Comparación con la auditoría seleccionada",
+      "crossContainerYes": "El contenedor de este archivo se vio en el sitio.",
+      "crossContainerNo": "El contenedor de este archivo no se vio en el sitio auditado.",
+      "crossNotObserved": "IDs configurados en GTM y no vistos en la auditoría:",
+      "crossOutside": "IDs vistos en el sitio que no están en este contenedor:",
+      "crossNote": "No ver un ID en esta ejecución no prueba que no exista: puede depender de la página, el evento o el consentimiento."
     }
   }
 }

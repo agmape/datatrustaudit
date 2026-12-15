@@ -73,9 +73,9 @@ FEATURES = [
     {"id": "history", "implemented": True},
     {"id": "deep_scan", "implemented": True},
     {"id": "visibility_by_plan", "implemented": True},
-    {"id": "export_xlsx_pdf", "implemented": False},
-    {"id": "gtm_import", "implemented": False},
-    {"id": "comparison", "implemented": False},
+    {"id": "export_xlsx_pdf", "implemented": True},
+    {"id": "gtm_import", "implemented": True},
+    {"id": "comparison", "implemented": True},
     {"id": "integrations", "implemented": False},
     {"id": "team_seats", "implemented": False},
     {"id": "billing", "implemented": False},
@@ -180,8 +180,14 @@ def entitlements(pid: str) -> Dict[str, Any]:
         "requires_verified_account": e["requires_verified_account"],
         "deep_scan": e["deep_scan"], "max_deep_pages": e["max_deep_pages"], "history_limit": e["history_limit"],
         "audience": e.get("audience"), "config_version": active_version(),
+        # Excel/PDF exports carry only what the plan already shows (visibility is applied on the server)
+        "exports_full": pid != ANON,
+        # GTM import is analysed in memory and never stored; available to every signed-in plan
+        "gtm_import": pid != ANON,
+        # comparison of two runs of the same scope (history page); both reports follow the plan's visibility
+        "comparison": pid != ANON,
         # planned features: never granted until implemented
-        "gtm_import": False, "exports_full": False, "integrations": False, "comparison": False,
+        "integrations": False,
     }
 
 

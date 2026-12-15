@@ -1,0 +1,25 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-12 18:00:00",
+  "containerVersion": {
+    "container": {"publicId": "GTM-ABC1234", "name": "Loja exemplo"},
+    "tag": [
+      {"tagId": "1", "name": "Google tag", "type": "googtag", "parameter": [{"type": "template", "key": "tagId", "value": "G-AAAA1111"}], "firingTriggerId": ["2147479553"], "consentSettings": {"consentStatus": "needed"}},
+      {"tagId": "2", "name": "GA4 config antiga", "type": "gaawc", "parameter": [{"type": "template", "key": "measurementId", "value": "G-AAAA1111"}], "firingTriggerId": ["2147479553"]},
+      {"tagId": "3", "name": "GA4 purchase", "type": "gaawe", "parameter": [{"type": "template", "key": "eventName", "value": "purchase"}, {"type": "template", "key": "measurementIdOverride", "value": "G-AAAA1111"}], "firingTriggerId": ["10"], "consentSettings": {"consentStatus": "notNeeded"}},
+      {"tagId": "4", "name": "GA4 purchase (cópia)", "type": "gaawe", "parameter": [{"type": "template", "key": "eventName", "value": "purchase"}, {"type": "template", "key": "measurementIdOverride", "value": "G-AAAA1111"}], "firingTriggerId": ["10"], "consentSettings": {"consentStatus": "notNeeded"}},
+      {"tagId": "5", "name": "UA pageview", "type": "ua", "parameter": [{"type": "template", "key": "trackingId", "value": "UA-123-1"}], "firingTriggerId": ["2147479553"], "consentSettings": {"consentStatus": "needed"}},
+      {"tagId": "6", "name": "Pixel Meta HTML", "type": "html", "parameter": [{"type": "template", "key": "html", "value": "<script>!function(f){}(window);fbq('init','123');fbq('track','PageView');</script>"}], "firingTriggerId": ["2147479553"]},
+      {"tagId": "7", "name": "Tag sem acionador", "type": "awct", "parameter": [{"type": "template", "key": "conversionId", "value": "987654321"}, {"type": "template", "key": "conversionLabel", "value": "abc"}], "consentSettings": {"consentStatus": "needed"}},
+      {"tagId": "8", "name": "Teste pausado", "type": "gaawe", "paused": true, "parameter": [], "firingTriggerId": ["10"]}
+    ],
+    "trigger": [
+      {"triggerId": "10", "name": "Compra concluída", "type": "customEvent"},
+      {"triggerId": "11", "name": "Clique antigo", "type": "click"}
+    ],
+    "variable": [
+      {"variableId": "20", "name": "DLV - user email", "type": "v", "parameter": [{"type": "template", "key": "name", "value": "user.email"}]},
+      {"variableId": "21", "name": "DLV - valor", "type": "v", "parameter": [{"type": "template", "key": "name", "value": "ecommerce.value"}]}
+    ]
+  }
+}

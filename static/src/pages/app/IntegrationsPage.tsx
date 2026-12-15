@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleDashed, Link2Off, MinusCircle, Radar } from 'lucide-react';
 import AppShell from '@/components/app/AppShell';
+import GtmImport from '@/components/app/GtmImport';
 import AuditPicker, { useErrorText, useSelectedAudit } from '@/components/app/AuditPicker';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/app/States';
 import { useI18n } from '@/context/I18nContext';
@@ -55,6 +56,7 @@ export default function IntegrationsPage() {
             </ul>
           )}
           {tags.length > 0 && <p className="text-xs text-ui-muted">{t('ui.int.notReceived')}</p>}
+          <div className="pt-4"><GtmImport auditId={selected?.id ?? null} /></div>
         </section>
 
         <section aria-labelledby="con-title" className="space-y-4">
