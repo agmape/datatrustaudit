@@ -1,12 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 const API_TARGET = process.env.DT_API_TARGET || "http://127.0.0.1:8000";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   envDir: '..',
   server: {
     host: "::",
@@ -17,11 +16,7 @@ export default defineConfig(({ mode }) => ({
       "/health": { target: API_TARGET, changeOrigin: true },
     },
   },
-  plugins: [
-    react(),
-    mode === 'development' &&
-    componentTagger(),
-  ].filter(Boolean),
+  plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
