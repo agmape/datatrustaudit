@@ -22,7 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from api import accounts as accounts_api, admin as admin_api, audit  # noqa: E402
+from api import accounts as accounts_api, admin as admin_api, audit, billing as billing_api  # noqa: E402
 from contextlib import asynccontextmanager  # noqa: E402
 from datatrust import auth as dt_auth  # noqa: E402
 from datatrust import repository  # noqa: E402
@@ -103,6 +103,7 @@ async def health():
 app.include_router(audit.router)
 app.include_router(accounts_api.router)
 app.include_router(admin_api.router)
+app.include_router(billing_api.router)
 
 if (STATIC_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(STATIC_DIR / "assets")), name="assets")

@@ -357,6 +357,7 @@ def set_role(db: Session, user_id: str, role: str, actor: str) -> Dict[str, Any]
 
 
 def me_payload(db: Session, profile: Profile, ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    from . import billing
     ctx = ctx or resolve_context(db, profile)
     return {
         "user": {"id": profile.id, "email": profile.email, "role": profile.role, "is_admin": profile.role == "admin"},
@@ -364,5 +365,5 @@ def me_payload(db: Session, profile: Profile, ctx: Optional[Dict[str, Any]] = No
         "test_context": ctx["test"], "simulated": bool(ctx["is_test"]),
         "subscription": subscription_state(db, profile.id),
         "quota": quota_snapshot(db, profile, ctx),
-        "billing": {"enabled": False},
+        "billing": {"enabled": billing.enabled()},
     }

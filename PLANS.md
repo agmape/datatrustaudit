@@ -22,8 +22,15 @@ Os preços são proposta de lançamento, editáveis no admin (`PUT /api/admin/pl
 assinaturas existentes guardam `price_cents`/`plan_config_version` e não são re-precificadas). Limites de
 segurança (concorrência, tempo máximo, até 10 páginas) continuam ativos inclusive para o admin.
 
-**Pagamento desativado** (`billing.enabled = false`): escolher um plano não concede recursos pagos. O admin
-mostra o que falta para ativar (`GET /api/admin/billing`).
+**Pagamento pela Kiwify** ([`datatrust/billing.py`](datatrust/billing.py)). Fica ativo só quando o servidor tem
+`KIWIFY_WEBHOOK_TOKEN`, `KIWIFY_PRODUCT_PRO`, `KIWIFY_PRODUCT_PREMIUM`, `KIWIFY_CHECKOUT_PRO_URL` e
+`KIWIFY_CHECKOUT_PREMIUM_URL`; até lá, escolher um plano não concede nada. O admin mostra o que falta
+(`GET /api/admin/billing`). O plano é liberado **somente** pelo webhook `POST /api/billing/kiwify/webhook`
+(assinatura HMAC-SHA1 do corpo com o token, parâmetro `signature`):
+`order_approved`/`subscription_renewed` pagos ativam o plano do produto até `next_payment`/`access_until`;
+`subscription_late`/`order_rejected` deixam a assinatura `past_due` (cai para Free); `order_refunded`/`chargeback`
+cancelam na hora; `subscription_canceled` mantém o acesso até o fim do período pago. O comprador é identificado pelo
+e-mail; compra feita antes de criar a conta fica pendente e é vinculada no primeiro login com e-mail confirmado.
 
 ## Definição de análise
 Uma **análise** é uma execução nova para uma URL e um perfil de teste. Reabrir relatório, trocar idioma,
@@ -64,7 +71,7 @@ fazem o plano efetivo cair para Free. Nada altera clientes, assinaturas, saldos 
 registrada em `admin_audit_log` (ator, horário, escopo). `plan = admin` volta ao administrador.
 
 ## Recursos ainda não implementados (não vendidos)
-Integrações, assentos de equipe e pagamento.
+Integrações e assentos de equipe.
 
 Comparação entre duas auditorias do mesmo escopo (/app/historico/comparar): todos os planos com conta.
 

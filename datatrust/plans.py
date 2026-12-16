@@ -78,7 +78,7 @@ FEATURES = [
     {"id": "comparison", "implemented": True},
     {"id": "integrations", "implemented": False},
     {"id": "team_seats", "implemented": False},
-    {"id": "billing", "implemented": False},
+    {"id": "billing", "implemented": True},
 ]
 
 EDITABLE_FIELDS = {
@@ -204,12 +204,20 @@ def released_count(n: int, ratio: float) -> int:
     return min(n, max(1, math.floor(n * ratio + 1e-9)))
 
 
+def _billing_block() -> Dict[str, Any]:
+    from . import billing
+    on = billing.enabled()
+    return {"enabled": on, "gateway": "kiwify" if on else None, "cycles_available": ["monthly"],
+            "checkout": {p: billing.checkout_url(p) for p in billing.PAID_PLANS} if on else {},
+            "note": ("Pagamento pela Kiwify. O plano é liberado quando a Kiwify confirma o pagamento."
+                     if on else "Pagamento desativado: escolher um plano registra interesse e não concede recursos pagos.")}
+
+
 def plan_matrix() -> Dict[str, Any]:
     cfg = active_config()
     return {
         "config_version": cfg.get("version", 1), "currency": cfg["currency"],
-        "billing": {"enabled": False, "cycles_available": ["monthly"],
-                    "note": "Pagamento desativado: escolher um plano registra interesse e não concede recursos pagos."},
+        "billing": _billing_block(),
         "plans": [entitlements(pid) for pid in PLAN_IDS],
         "features": FEATURES,
         "analysis_definition": ("Uma análise é uma execução nova para uma URL e um perfil de teste. Reabrir o relatório, "

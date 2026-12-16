@@ -23,7 +23,7 @@ export type PlanRow = Entitlements;
 export interface PlansMatrix {
   config_version: number;
   currency: string;
-  billing: { enabled: boolean; cycles_available?: string[]; note?: string };
+  billing: { enabled: boolean; gateway?: string | null; cycles_available?: string[]; checkout?: Record<string, string | null>; note?: string };
   plans: PlanRow[];
   features: { id: string; implemented: boolean }[];
   analysis_definition?: string;

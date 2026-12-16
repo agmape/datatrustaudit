@@ -443,7 +443,8 @@
     "upToPages": "hasta {n} páginas",
     "audience": "Recomendado para",
     "analysisDefinition": "Qué cuenta como análisis",
-    "billingDisabled": "Pagos desactivados en esta versión: no se cobra ningún valor ni se libera ningún recurso pago."
+    "billingDisabled": "Pagos desactivados en esta versión: no se cobra ningún valor ni se libera ningún recurso pago.",
+    "checkoutNote": "En el pago, use el mismo correo de su cuenta DataTrust ({email}). El plan se libera en cuanto Kiwify confirme el pago."
   },
   "plans": {
     "anonymous": "Visitante",

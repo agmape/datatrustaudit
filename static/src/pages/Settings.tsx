@@ -40,6 +40,13 @@ export default function SettingsPage() {
       if (!session) return <Button size="sm" asChild><Link to="/auth?mode=signup">{t('settings.ctaFree')}</Link></Button>;
       return null;
     }
+    const checkout = matrix?.billing?.enabled ? matrix.billing.checkout?.[p.plan] : null;
+    if (checkout) {
+      if (!session) return <Button size="sm" asChild><Link to="/auth?mode=signup">{t('settings.ctaPaid', { plan: p.plan_name })}</Link></Button>;
+      const email = me?.user.email || session.user.email || '';
+      const href = `${checkout}${checkout.includes('?') ? '&' : '?'}email=${encodeURIComponent(email)}`;
+      return <Button size="sm" asChild><a href={href} rel="noopener">{t('settings.ctaPaid', { plan: p.plan_name })}</a></Button>;
+    }
     return <Button size="sm" onClick={() => setInterest(p.plan)} aria-expanded={interest === p.plan}>{t('settings.ctaPaid', { plan: p.plan_name })}</Button>;
   };
 
@@ -95,6 +102,7 @@ export default function SettingsPage() {
           {interest && <p role="status" className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">{t('settings.paymentDisabled')}</p>}
           {matrix?.analysis_definition && <p className="mt-3 text-xs dt-text-muted"><b>{t('settings.analysisDefinition')}:</b> {matrix.analysis_definition}</p>}
           {matrix?.visibility_rule && <p className="mt-1 text-xs dt-text-muted"><b>{t('visibility.ruleLabel')}:</b> {matrix.visibility_rule}</p>}
+          {matrix?.billing?.enabled && session && <p className="mt-3 rounded-lg border border-white/10 p-3 text-sm">{t('settings.checkoutNote', { email: me?.user.email || session.user.email || '' })}</p>}
           <p className="mt-1 text-xs dt-text-muted">{matrix && !matrix.billing?.enabled ? t('settings.billingDisabled') : t('settings.pricingNote')}</p>
         </section>
       </div>

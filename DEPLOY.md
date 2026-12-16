@@ -23,7 +23,16 @@ GEMINI_MODEL=gemini-3.1-flash-lite
 DATATRUST_CORS_ORIGINS=https://datatrustaudit.vercel.app,https://seu-dominio.com.br
 DATATRUST_TRUST_PROXY=1
 DATATRUST_MAX_CONCURRENT_SCANS=2
+KIWIFY_WEBHOOK_TOKEN=...                       # token do webhook na Kiwify (nunca em VITE_*)
+KIWIFY_PRODUCT_PRO=...                         # ID do produto Pro na Kiwify
+KIWIFY_PRODUCT_PREMIUM=...                     # ID do produto Premium na Kiwify
+KIWIFY_CHECKOUT_PRO_URL=https://pay.kiwify.com.br/...
+KIWIFY_CHECKOUT_PREMIUM_URL=https://pay.kiwify.com.br/...
 ```
+
+Na Kiwify (Apps > Webhooks), crie um webhook para `https://<backend>/api/billing/kiwify/webhook` com os produtos
+Pro e Premium e os eventos: compra aprovada, compra recusada, compra reembolsada, chargeback, assinatura
+cancelada, assinatura atrasada e assinatura renovada. Copie o token para `KIWIFY_WEBHOOK_TOKEN`.
 
 Confira em `https://<backend>/health`.
 
