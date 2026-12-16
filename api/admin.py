@@ -167,18 +167,13 @@ async def reset_test_balance(p=Depends(auth.require_admin), db: Session = Depend
 
 @router.get("/billing")
 async def billing_status(p=Depends(auth.require_admin)):
-    """What is missing to activate payments. No gateway is chosen or connected here."""
+    """Kiwify billing status: what is configured and what is still missing (no secret is returned)."""
+    from datatrust import billing
     return {
-        "enabled": False,
-        "gateway": None,
-        "missing": [
-            {"id": "gateway_choice", "label": "Escolher o provedor de pagamento (decisão do proprietário)"},
-            {"id": "gateway_secret", "label": "Chave secreta do provedor no servidor (nunca em VITE_*)"},
-            {"id": "webhook_secret", "label": "Segredo de assinatura dos webhooks para validar origem"},
-            {"id": "webhook_url", "label": "URL pública do backend para receber eventos de pagamento"},
-            {"id": "product_ids", "label": "IDs de produto/preço no provedor para Pro (9700 BRL) e Premium (24700 BRL)"},
-            {"id": "tax_invoice", "label": "Definição de emissão fiscal (NF-e/NFS-e), se aplicável"},
-        ],
+        "enabled": billing.enabled(),
+        "gateway": "kiwify",
+        "webhook_path": "/api/billing/kiwify/webhook",
+        "missing": billing.missing(),
         "rules": ["Recursos pagos só são concedidos por evento de pagamento validado no servidor (origem + idempotência).",
                   "A página de sucesso do navegador nunca concede plano.",
                   "Sem planos anuais, excedente ou recarga automática neste escopo."],

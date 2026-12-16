@@ -443,7 +443,8 @@
     "upToPages": "up to {n} pages",
     "audience": "Best for",
     "analysisDefinition": "What counts as an analysis",
-    "billingDisabled": "Payments are disabled in this version: nothing is charged and no paid feature is unlocked."
+    "billingDisabled": "Payments are disabled in this version: nothing is charged and no paid feature is unlocked.",
+    "checkoutNote": "At checkout, use the same email as your DataTrust account ({email}). The plan is unlocked as soon as Kiwify confirms the payment."
   },
   "plans": {
     "anonymous": "Visitor",

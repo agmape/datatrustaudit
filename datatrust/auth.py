@@ -183,6 +183,8 @@ def get_principal(request: Request, db: Session = Depends(get_session)) -> Princ
         raise _auth_http_error(e)
     profile = accounts.upsert_profile(db, claims["sub"], claims.get("email"))
     accounts.bootstrap_admin(db, profile, claims)
+    from . import billing
+    billing.claim_pending(db, profile, claims)          # purchases made before the account existed
     from . import plan_config
     plan_config.refresh(db)
     # Plan context is resolved ONLY on the server (subscription or the administrator's stored test
