@@ -366,8 +366,8 @@
       "same_password": "La nueva contraseña debe ser diferente de la actual.",
       "session_not_found": "Sesión no encontrada. Inicie sesión nuevamente.",
       "default": "No se pudo completar. Inténtelo de nuevo.",
-      "network_error": "No se pudo conectar al servicio de acceso. Inténtalo de nuevo en un momento.",
-      "service_unavailable": "El servicio de acceso no está disponible temporalmente. Inténtalo de nuevo en un momento."
+      "network_error": "No se pudo conectar al servicio de acceso. Inténtelo de nuevo en un momento.",
+      "service_unavailable": "El servicio de acceso no está disponible temporalmente. Inténtelo de nuevo en un momento."
     },
     "callbackWorking": "Completando el inicio de sesión…",
     "callbackError": "No se pudo completar el inicio de sesión. El enlace puede haber caducado.",
@@ -444,7 +444,17 @@
     "audience": "Recomendado para",
     "analysisDefinition": "Qué cuenta como análisis",
     "billingDisabled": "Pagos desactivados en esta versión: no se cobra ningún valor ni se libera ningún recurso pago.",
-    "checkoutNote": "En el pago, use el mismo correo de su cuenta DataTrust ({email}). El plan se libera en cuanto Kiwify confirme el pago."
+    "checkoutNote": "En el pago, use el mismo correo de su cuenta DataTrust ({email}). El plan se libera en cuanto Kiwify confirme el pago.",
+    "privacyTitle": "Privacidad y sus datos",
+    "privacyIntro": "Puede descargar todo lo que guardamos sobre su cuenta y borrar su historial de análisis en cualquier momento.",
+    "exportData": "Descargar mis datos (JSON)",
+    "exporting": "Preparando…",
+    "deleteHistory": "Borrar todo el historial",
+    "deleteConfirm": "Esto borra todos los análisis e informes guardados y no se puede deshacer. El uso del mes sigue contando para el límite del plan.",
+    "deleteConfirmBtn": "Sí, borrar todo",
+    "cancel": "Cancelar",
+    "deleted": "{n} análisis borrado(s).",
+    "privacyError": "No fue posible completar ahora. Inténtelo de nuevo en unos instantes."
   },
   "plans": {
     "anonymous": "Visitante",

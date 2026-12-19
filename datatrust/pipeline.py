@@ -16,7 +16,8 @@ from urllib.parse import urlsplit
 
 from . import ENGINE_VERSION
 from .analyzers import (TRACKING_COOKIE_RE, AnalysisContext, analyze_consent, analyze_events,
-                        analyze_implementation, analyze_policy, analyze_privacy, analyze_tags)
+                        analyze_implementation, analyze_policy, analyze_privacy, analyze_tags,
+                        analyze_transport)
 from .catalog import BY_ID
 from .collector import BrowserSession, CollectorOptions, PhaseCapture
 from .crawler import select_pages
@@ -300,6 +301,7 @@ def run_scan(input_url: str, options: Optional[ScanOptions] = None, resolver: Re
         "observed_pii_values": [], "pii_key_patterns": [], "status": "UNVERIFIABLE",
         "note": "Network, dataLayer and storage were not observed; personal-data exposure was not verified."}
     policy_links = analyze_policy(ctx, fl, dom_pages)
+    transport = analyze_transport(ctx, fl)
     if static_only:
         fl.add(Finding("SCAN_STATIC_ONLY", "Static HTML only — runtime not verified",
                        STATIC_ONLY_LIMITATION + " The browser could not complete the page load"
@@ -366,7 +368,7 @@ def run_scan(input_url: str, options: Optional[ScanOptions] = None, resolver: Re
         "started_at": started_at, "finished_at": _now(), "duration_ms": int((time.monotonic() - started) * 1000),
         "capabilities": caps, "limitations": limitations, "stages": stages.stages, "pages": page_reports,
         "crawl": crawl_info, "tags": tags, "events": events, "consent": consent, "privacy": privacy,
-        "policy_links": policy_links, "cookies": cookies, "storage": storage, "network": network,
+        "policy_links": policy_links, "transport": transport, "cookies": cookies, "storage": storage, "network": network,
         "findings": findings_list, "scores": scores, "evidence": store.to_list(),
         "summary": {
             "tags": len(tags), "tags_firing": sum(1 for t in tags if t["observed_firing"]),

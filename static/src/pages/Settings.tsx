@@ -12,6 +12,52 @@ import { formatBRL, type PlanRow, type PlansMatrix } from '@/lib/plans';
 
 const LABEL: Record<string, string> = { 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español' };
 
+/** LGPD rights of the signed-in user: data export (access/portability) and erasure of the analysis history. */
+function PrivacySection() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState<'export' | 'delete' | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const exportData = async () => {
+    setBusy('export'); setMsg(null);
+    try {
+      const data = await apiFetch<unknown>('/api/me/export');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }));
+      a.download = 'datatrust-meus-dados.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch { setMsg({ ok: false, text: t('settings.privacyError') }); } finally { setBusy(null); }
+  };
+  const deleteAll = async () => {
+    setBusy('delete'); setMsg(null);
+    try {
+      const r = await apiFetch<{ deleted: number }>('/api/audits', { method: 'DELETE' });
+      setMsg({ ok: true, text: t('settings.deleted', { n: r.deleted }) }); setConfirming(false);
+    } catch { setMsg({ ok: false, text: t('settings.privacyError') }); } finally { setBusy(null); }
+  };
+  return (
+    <section className="dt-card space-y-3 p-5" aria-labelledby="privacy-title">
+      <h2 id="privacy-title" className="font-bold">{t('settings.privacyTitle')}</h2>
+      <p className="text-sm dt-text-muted">{t('settings.privacyIntro')}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void exportData()}>{busy === 'export' ? t('settings.exporting') : t('settings.exportData')}</Button>
+        {!confirming && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => { setConfirming(true); setMsg(null); }}>{t('settings.deleteHistory')}</Button>}
+      </div>
+      {confirming && (
+        <div role="alertdialog" aria-labelledby="privacy-confirm" className="space-y-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3">
+          <p id="privacy-confirm" className="text-sm">{t('settings.deleteConfirm')}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => void deleteAll()}>{t('settings.deleteConfirmBtn')}</Button>
+            <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => setConfirming(false)}>{t('settings.cancel')}</Button>
+          </div>
+        </div>
+      )}
+      {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-emerald-300' : 'text-red-200'}`}>{msg.text}</p>}
+    </section>
+  );
+}
+
 export default function SettingsPage() {
   const { t, language, setLanguage, formatNumber } = useI18n();
   const { me, session, signOut } = useAuth();
@@ -63,6 +109,7 @@ export default function SettingsPage() {
             <Button variant="outline" size="sm" onClick={() => void signOut()}>{t('settings.signOut')}</Button>
           </section>
         )}
+        {session && <PrivacySection />}
         <section className="dt-card space-y-3  p-5" aria-labelledby="pref">
           <h2 id="pref" className="font-bold">{t('settings.language')} / {t('settings.theme')}</h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('settings.language')}>

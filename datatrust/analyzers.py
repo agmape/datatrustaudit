@@ -14,10 +14,12 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from urllib.parse import urlsplit
 
 from .catalog import BY_ID, CATEGORIES, TRACKING_CATEGORIES, VENDORS, is_placeholder_id
 from .evidence import Evidence, EvidenceStore, Phase, SourceType
 from .findings import Finding, FindingList, LegalContext
+from .url_guard import is_test_allowed
 from .ga4_spec import GA4_EVENTS_DOC, GA4_RECOMMENDED, validate_event
 
 TRACKING_COOKIE_RE = re.compile(
@@ -35,6 +37,12 @@ LC_CONSENT = LegalContext(
           "device. A public scan cannot know the legal basis defined by the controller; this behavior may "
           "require analysis of purpose and legal basis."),
     frameworks=["LGPD", "ANPD cookie guidance", "GDPR", "ePrivacy"])
+LC_SECURITY = LegalContext(
+    text=("Data protection laws require technical security measures proportional to the risk (LGPD art. 46; "
+          "GDPR art. 32). Sending identifiers or loading tag code without encryption exposes them to interception "
+          "and tampering on the network. Whether the measures are adequate requires technical/legal review."),
+    frameworks=["LGPD", "GDPR"])
+
 LC_PII = LegalContext(
     text=("Personal data sent to third parties may constitute shared use and, depending on the recipient's "
           "location, international transfer (LGPD arts. 7, 26, 33; GDPR arts. 6, 28, 44+). Whether this is "
@@ -770,6 +778,67 @@ def analyze_privacy(ctx: AnalysisContext, out: FindingList) -> Dict[str, Any]:
                         [ctx.home_url], data={"key_patterns": key_patterns}))
     return {"observed_pii_values": observed_values, "pii_key_patterns": key_patterns,
             "note": "Raw values are never stored or displayed. Online identifiers (client IDs, cookie IDs) are expected and not reported as PII findings."}
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# DATA SECURITY IN TRANSIT
+# ═══════════════════════════════════════════════════════════════════════════
+def _plain_http(url: Optional[str]) -> bool:
+    return bool(url) and url.lower().startswith("http://")
+
+
+def _local_test_host(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+        return is_test_allowed((parts.hostname or "").lower(), parts.port or 80)
+    except ValueError:
+        return False
+
+
+def analyze_transport(ctx: AnalysisContext, out: FindingList) -> Dict[str, Any]:
+    """Pages and tracking traffic sent without encryption (http://). Observed only: never inferred."""
+    insecure_pages: Dict[str, List[str]] = defaultdict(list)
+    for ev in ctx.store.filter(source_type=SourceType.NAVIGATION):
+        if _plain_http(ev.request_url) and not _local_test_host(ev.request_url or ""):
+            insecure_pages[ev.page_url].append(ev.id)
+    if insecure_pages:
+        out.add(Finding("SITE_NOT_SERVED_OVER_HTTPS", "Page served without HTTPS",
+                        f"{len(insecure_pages)} page(s) finished loading on http:// (no redirect to https://). Everything "
+                        "the visitor types or the tags collect on these pages travels without encryption.",
+                        "privacy", "OBSERVED", "high", "high",
+                        sorted({i for ids in insecure_pages.values() for i in ids}), sorted(insecure_pages),
+                        legal_context=LC_SECURITY,
+                        recommendation="Serve every page over HTTPS, redirect http:// to https:// and enable HSTS.",
+                        how_to_verify="Open the page with http:// and confirm the browser ends on https://.",
+                        data={"n": len(insecure_pages)}))
+
+    tracking: List[Evidence] = []
+    for ev in ctx.store.all():
+        if ev.source_type not in (SourceType.NETWORK, SourceType.SCRIPT_URL) or not _plain_http(ev.request_url):
+            continue
+        p = ev.parsed or {}
+        if (p.get("beacon_vendors") or p.get("script_vendors") or ev.vendor_hint) and not _local_test_host(ev.request_url or ""):
+            tracking.append(ev)
+    hosts: List[str] = []
+    if tracking:
+        vendors = sorted({BY_ID[v].name if v in BY_ID else v for ev in tracking
+                          for v in ((ev.parsed or {}).get("beacon_vendors") or (ev.parsed or {}).get("script_vendors")
+                                    or [ev.vendor_hint]) if v})
+        hosts = sorted({ev.domain or "" for ev in tracking if ev.domain})
+        beacons = sum(1 for ev in tracking if (ev.parsed or {}).get("beacon_vendors"))
+        scripts = len(tracking) - beacons
+        out.add(Finding("TRACKING_OVER_INSECURE_HTTP", "Tracking traffic sent without encryption (http://)",
+                        f"{len(tracking)} tracking request(s) used plain http:// ({beacons} data collection, {scripts} tag "
+                        f"script/library) to {', '.join(hosts)}. Collection hits carry identifiers and page data in clear "
+                        "text, and a tag script fetched over http can be altered in transit to run any code on the site.",
+                        "privacy", "OBSERVED", "high", "high", [ev.id for ev in tracking][:60],
+                        sorted({ev.page_url for ev in tracking}), legal_context=LC_SECURITY,
+                        recommendation="Load every tag and send every hit over https:// (update hard-coded http:// "
+                                       "snippets, image pixels and server-side endpoints).",
+                        how_to_verify="In DevTools > Network, filter by 'http://' and confirm no tracking request remains.",
+                        data={"vendors": vendors, "hosts": hosts, "requests": len(tracking)}))
+    return {"insecure_pages": sorted(insecure_pages), "insecure_tracking_requests": len(tracking),
+            "insecure_tracking_hosts": hosts}
 
 
 # ═══════════════════════════════════════════════════════════════════════════

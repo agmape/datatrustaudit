@@ -38,7 +38,7 @@ Environment (`.env`, see `.env.example`):
 * Accounts (optional — the public scan works without them): `SUPABASE_URL`, `SUPABASE_JWT_SECRET` (server) and `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (public key only; never put a secret in a `VITE_*` variable).
 * `DATABASE_URL` — `sqlite:///var/datatrust.db` by default (development). Production: PostgreSQL (`psycopg[binary]`). Migrations in `datatrust/migrations` run on startup.
 * Plans: `FREE_MAX_SCANS`, `PRO_MAX_SCANS`, `PREMIUM_MAX_SCANS`; reference prices `PRICE_PRO_BRL`, `PRICE_PREMIUM_BRL` (display only).
-* `GOOGLE_API_KEY` (assistant LLM mode; deterministic otherwise), `DATATRUST_MAX_CONCURRENT_SCANS`, `DATATRUST_RATE_LIMIT_SCANS`, `DATATRUST_RATE_WINDOW_S`, `DATATRUST_DEEP_MAX_PAGES`, `DATATRUST_CORS_ORIGINS`, `DATATRUST_TRUST_PROXY`.
+* `GOOGLE_API_KEY` (assistant LLM mode; deterministic otherwise), `DATATRUST_MAX_CONCURRENT_SCANS`, `DATATRUST_RATE_LIMIT_SCANS`, `DATATRUST_RATE_WINDOW_S`, `DATATRUST_DEEP_MAX_PAGES`, `DATATRUST_CORS_ORIGINS`, `DATATRUST_TRUST_PROXY`, `DATATRUST_MAX_BODY_BYTES`, `DATATRUST_RATE_LIMIT_CHAT`, `DATATRUST_RATE_LIMIT_CHAT_USER`, `DATATRUST_ANON_LLM_BUDGET`, `DATATRUST_RATE_LIMIT_EXPLAIN` (see SECURITY.md).
 
 Grant the administrator role (after that account signed in once): `python scripts/grant_admin.py --email datatrustaudit@gmail.com`.
 

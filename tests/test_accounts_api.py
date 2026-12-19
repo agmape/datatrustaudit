@@ -460,3 +460,33 @@ def test_bootstrap_disabled_when_env_empty(env, monkeypatch):
     monkeypatch.setenv("ADMIN_BOOTSTRAP_EMAILS", "")
     h = {"Authorization": f"Bearer {make_token(sub=str(uuid.uuid4()), email='datatrustaudit@gmail.com')}"}
     assert env.client.get("/api/me", headers=h).json()["user"]["is_admin"] is False
+
+
+# ── LGPD self-service: data export and history erasure ──────────────────────
+def test_export_my_data_contains_only_my_records(env):
+    uid, h = env.user(email="dono@example.com")
+    other, h2 = env.user(email="outro@example.com")
+    assert env.scan(h).status_code == 200
+    assert env.scan(h2).status_code == 200
+    r = env.client.get("/api/me/export", headers=h)
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    assert r.headers["cache-control"] == "no-store"
+    body = r.json()
+    assert body["account"]["email"] == "dono@example.com"
+    assert len(body["audits"]) == 1 and len(body["usage"]) == 1
+    assert "outro@example.com" not in r.text
+    assert env.client.get("/api/me/export").status_code == 401
+
+
+def test_delete_all_my_audits_keeps_other_users_and_usage_ledger(env):
+    uid, h = env.user(email="a@example.com", plan="pro")
+    other, h2 = env.user(email="b@example.com")
+    assert env.scan(h).status_code == 200
+    assert env.scan(h2).status_code == 200
+    r = env.client.delete("/api/audits", headers=h)
+    assert r.status_code == 200 and r.json()["deleted"] == 1
+    assert env.client.get("/api/audits", headers=h).json()["items"] == []
+    assert len(env.client.get("/api/audits", headers=h2).json()["items"]) == 1
+    with env.S() as s:
+        # quota accounting survives: erasing history cannot reset the plan's monthly limit
+        assert s.query(CreditLedger).filter(CreditLedger.user_id == uid).count() == 1

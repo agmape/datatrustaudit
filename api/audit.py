@@ -20,7 +20,7 @@ import threading
 import time
 import uuid
 from collections import defaultdict, deque
-from typing import Any, Deque, Dict, List
+from typing import Any, Deque, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
@@ -42,8 +42,14 @@ log = logging.getLogger("datatrust.api")
 router = APIRouter(prefix="/api", tags=["Audit"])
 
 MAX_CONCURRENT = int(os.getenv("DATATRUST_MAX_CONCURRENT_SCANS", "2"))
-RATE_LIMIT = int(os.getenv("DATATRUST_RATE_LIMIT_SCANS", "12"))          # anonymous scans per window per client IP
+RATE_LIMIT = int(os.getenv("DATATRUST_RATE_LIMIT_SCANS", "12"))          # scans per window per client IP
 RATE_WINDOW_S = int(os.getenv("DATATRUST_RATE_WINDOW_S", "600"))
+CHAT_RATE_LIMIT = int(os.getenv("DATATRUST_RATE_LIMIT_CHAT", "20"))      # anonymous assistant questions per window per IP
+CHAT_USER_RATE_LIMIT = int(os.getenv("DATATRUST_RATE_LIMIT_CHAT_USER", "40"))   # per signed-in user per window
+# Client IPs can be spoofed through X-Forwarded-For, so anonymous LLM use also has a GLOBAL budget per window.
+# Past it, anonymous visitors still get the deterministic (no-LLM) answer instead of an error.
+ANON_LLM_BUDGET = int(os.getenv("DATATRUST_ANON_LLM_BUDGET", "60"))
+EXPLAIN_RATE_LIMIT = int(os.getenv("DATATRUST_RATE_LIMIT_EXPLAIN", "60"))
 DEEP_MAX_PAGES = int(os.getenv("DATATRUST_DEEP_MAX_PAGES", "10"))
 
 _sem = threading.BoundedSemaphore(MAX_CONCURRENT)
@@ -59,16 +65,30 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _rate_limited(ip: str) -> bool:
+def _rate_limited(ip: str, bucket: str = "scan", limit: Optional[int] = None) -> bool:
+    """Sliding-window limiter per (bucket, client IP). In-memory: one replica; good enough to stop a
+    single client from burning the scanner or the paid LLM quota."""
+    limit = RATE_LIMIT if limit is None else limit
     now = time.time()
     with _hits_lock:
-        q = _hits[ip]
+        if len(_hits) > 50_000:                       # bound memory under an address-spraying flood
+            for k in [k for k, q in _hits.items() if not q or now - q[-1] > RATE_WINDOW_S]:
+                del _hits[k]
+        q = _hits[f"{bucket}:{ip}"]
         while q and now - q[0] > RATE_WINDOW_S:
             q.popleft()
-        if len(q) >= RATE_LIMIT:
+        if len(q) >= limit:
             return True
         q.append(now)
         return False
+
+
+def _too_many(lang: str) -> JSONResponse:
+    pt = normalize_lang(lang) == "pt-BR"
+    return JSONResponse({"success": False, "error_code": "RATE_LIMITED",
+                         "message": "Muitas solicitações em pouco tempo. Aguarde alguns minutos e tente de novo." if pt
+                         else "Too many requests in a short time. Wait a few minutes and try again.",
+                         "retry_after_s": RATE_WINDOW_S}, status_code=429, headers={"Retry-After": str(RATE_WINDOW_S)})
 
 
 class AuditRequest(BaseModel):
@@ -229,7 +249,9 @@ class ExplainRequest(BaseModel):
 
 
 @router.post("/explain")
-async def explain(payload: ExplainRequest):
+async def explain(payload: ExplainRequest, request: Request):
+    if _rate_limited(_client_ip(request), "explain", EXPLAIN_RATE_LIMIT):
+        return _too_many(payload.language)
     try:
         from datatrust.rag import explain_findings
         return explain_findings(payload.findings, language=payload.language)
@@ -245,6 +267,15 @@ class ChatRequest(BaseModel):
 
 
 @router.post("/chat")
-async def chat(payload: ChatRequest):
+async def chat(payload: ChatRequest, request: Request, principal: Principal = Depends(get_principal)):
+    # Public (the demo report uses it) but it spends the server's LLM key: limited per user / client IP,
+    # and anonymous LLM calls share one global budget that a spoofed IP cannot reset.
+    allow_llm = True
+    if principal.anonymous:
+        if _rate_limited(_client_ip(request), "chat", CHAT_RATE_LIMIT):
+            return _too_many(payload.language)
+        allow_llm = not _rate_limited("all", "chat-anon-llm", ANON_LLM_BUDGET)
+    elif not principal.is_admin and _rate_limited(principal.user_id or "", "chat-user", CHAT_USER_RATE_LIMIT):
+        return _too_many(payload.language)
     from datatrust.assistant import answer
-    return await asyncio.to_thread(answer, payload.message, payload.report, payload.language)
+    return await asyncio.to_thread(answer, payload.message, payload.report, payload.language, allow_llm)
