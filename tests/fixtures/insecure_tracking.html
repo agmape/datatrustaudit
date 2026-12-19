@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Insecure tracking</title>
+<script src="/_hit.js"></script>
+<!-- legacy snippet hard-coded with http:// (tag library and a pixel hit sent without encryption) -->
+<script async src="http://www.googletagmanager.com/gtag/js?id=G-INSEC1234"></script>
+<script>
+  window.addEventListener('load', function () {
+    var img = new Image();
+    img.src = 'http://www.facebook.com/tr/?id=123456789012345&ev=PageView&dl=' + encodeURIComponent(location.href);
+  });
+</script>
+</head><body><h1>Insecure tracking</h1><a href="/privacy">Privacy policy</a></body></html>

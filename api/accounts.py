@@ -63,6 +63,50 @@ async def get_audit(audit_id: str, language: str = Query("pt-BR"), p: Principal 
     return out
 
 
+@router.get("/me/export")
+async def export_my_data(p: Principal = Depends(require_user), db: Session = Depends(get_session)):
+    """LGPD art. 18 (acesso e portabilidade): everything this service stores about the signed-in account.
+    Audit reports describe third-party websites, not the user, so they are listed (not inlined): each one
+    can be downloaded from the history."""
+    from fastapi.responses import JSONResponse
+    from sqlalchemy import select
+    from datatrust.models import CreditLedger, Profile, Subscription, utcnow
+    iso = lambda d: d.isoformat() if d else None
+    prof = db.get(Profile, p.user_id)
+    subs = db.execute(select(Subscription).where(Subscription.user_id == p.user_id)
+                      .order_by(Subscription.created_at)).scalars().all()
+    ledger = db.execute(select(CreditLedger).where(CreditLedger.user_id == p.user_id)
+                        .order_by(CreditLedger.created_at)).scalars().all()
+    audits = db.execute(select(Audit).where(Audit.user_id == p.user_id).order_by(Audit.created_at)).scalars().all()
+    body = {
+        "generated_at": iso(utcnow()),
+        "controller_note": "Dados mantidos pelo DataTrust Audit para esta conta. O login (e-mail e senha) é "
+                           "gerenciado pelo provedor de autenticação (Supabase).",
+        "account": {"id": prof.id, "email": prof.email, "role": prof.role, "created_at": iso(prof.created_at),
+                    "last_seen_at": iso(prof.last_seen_at)} if prof else None,
+        "subscriptions": [{"plan": s.plan, "status": s.status, "source": s.source, "price_cents": s.price_cents,
+                           "currency": s.currency, "current_period_start": iso(s.current_period_start),
+                           "current_period_end": iso(s.current_period_end), "created_at": iso(s.created_at),
+                           "updated_at": iso(s.updated_at)} for s in subs],
+        "usage": [{"audit_id": c.audit_id, "state": c.state, "domain": c.domain, "plan": c.plan,
+                   "period_start": iso(c.period_start), "created_at": iso(c.created_at), "is_test": bool(c.is_test)}
+                  for c in ledger],
+        "audits": [repository.summary_row(a) for a in audits],
+    }
+    return JSONResponse(body, headers={"Content-Disposition": 'attachment; filename="datatrust-meus-dados.json"',
+                                       "Cache-Control": "no-store"})
+
+
+@router.delete("/audits")
+async def delete_all_audits(p: Principal = Depends(require_user), db: Session = Depends(get_session)):
+    """Erase the whole history (reports included). The usage ledger is kept: it holds no report, only the
+    domain and date, and it is what enforces the plan's monthly limits."""
+    from sqlalchemy import delete
+    n = db.execute(delete(Audit).where(Audit.user_id == p.user_id, Audit.status != "running")).rowcount or 0
+    db.commit()
+    return {"deleted": n}
+
+
 @router.delete("/audits/{audit_id}")
 async def delete_audit(audit_id: str, p: Principal = Depends(require_user), db: Session = Depends(get_session)):
     a = _own_or_404(db, audit_id, p)

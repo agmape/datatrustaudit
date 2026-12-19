@@ -444,7 +444,17 @@
     "audience": "Indicado para",
     "analysisDefinition": "O que conta como análise",
     "billingDisabled": "Pagamento desativado nesta versão: nenhum valor é cobrado e nenhum recurso pago é liberado.",
-    "checkoutNote": "No pagamento, use o mesmo e-mail da sua conta DataTrust ({email}). O plano é liberado assim que a Kiwify confirmar o pagamento."
+    "checkoutNote": "No pagamento, use o mesmo e-mail da sua conta DataTrust ({email}). O plano é liberado assim que a Kiwify confirmar o pagamento.",
+    "privacyTitle": "Privacidade e seus dados",
+    "privacyIntro": "Pela LGPD, você pode baixar tudo o que guardamos sobre a sua conta e apagar o seu histórico de análises a qualquer momento.",
+    "exportData": "Baixar meus dados (JSON)",
+    "exporting": "Preparando…",
+    "deleteHistory": "Apagar todo o histórico",
+    "deleteConfirm": "Isso apaga todas as análises e relatórios salvos e não pode ser desfeito. O uso do mês continua contando para o limite do plano.",
+    "deleteConfirmBtn": "Sim, apagar tudo",
+    "cancel": "Cancelar",
+    "deleted": "{n} análise(s) apagada(s).",
+    "privacyError": "Não foi possível concluir agora. Tente de novo em instantes."
   },
   "plans": {
     "anonymous": "Visitante",

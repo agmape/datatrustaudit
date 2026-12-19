@@ -14,7 +14,8 @@
     "firing": {"ga4": true},
     "events_sent": ["page_view"],
     "rules_present": ["TRACKING_WITHOUT_OBSERVED_CMP", "CMP_NOT_OBSERVED"],
-    "rules_absent": ["TRACKING_BEFORE_CONSENT_INTERACTION", "GA4_DUPLICATE_PAGE_VIEW"],
+    "rules_absent": ["TRACKING_BEFORE_CONSENT_INTERACTION", "GA4_DUPLICATE_PAGE_VIEW", "TRACKING_OVER_INSECURE_HTTP",
+                     "SITE_NOT_SERVED_OVER_HTTPS"],
     "severity": {"TRACKING_WITHOUT_OBSERVED_CMP": "needs_manual_review"}
   },
   "gtm_basic.html": {
@@ -113,5 +114,12 @@
     "severity": {"GA4_DUPLICATE_PURCHASE": "high"},
     "status": {"GA4_DUPLICATE_PURCHASE": "OBSERVED"},
     "rule_counts": {"GA4_DUPLICATE_PURCHASE": 1}
+  },
+  "insecure_tracking.html": {
+    "rules_present": ["TRACKING_OVER_INSECURE_HTTP"],
+    "rules_absent": ["SITE_NOT_SERVED_OVER_HTTPS"],
+    "rule_counts": {"TRACKING_OVER_INSECURE_HTTP": 1},
+    "severity": {"TRACKING_OVER_INSECURE_HTTP": "high"},
+    "status": {"TRACKING_OVER_INSECURE_HTTP": "OBSERVED"}
   }
 }

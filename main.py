@@ -64,14 +64,63 @@ app = FastAPI(title="DataTrust Audit API", version=ENGINE_VERSION, lifespan=life
 
 _origins = [o.strip() for o in os.getenv("DATATRUST_CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_credentials=False,
-                   allow_methods=["GET", "POST", "DELETE"],
+                   allow_methods=["GET", "POST", "PUT", "DELETE"],
                    allow_headers=["Content-Type", "Authorization"])
+
+# ── hardening: request size cap + security headers on every response ───────
+MAX_BODY_BYTES = int(os.getenv("DATATRUST_MAX_BODY_BYTES", str(6 * 1024 * 1024)))
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+}
+# JSON responses never need to load anything; the SPA (Docker mode) keeps its own policy below.
+_API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+_SPA_CSP = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+
+
+@app.middleware("http")
+async def _hardening(request: Request, call_next):
+    declared = request.headers.get("content-length")
+    if declared is not None:
+        try:
+            too_big = int(declared) > MAX_BODY_BYTES
+        except ValueError:
+            return JSONResponse({"success": False, "error_code": "INVALID_REQUEST",
+                                 "message": "Invalid Content-Length."}, status_code=400)
+        if too_big:
+            return JSONResponse({"success": False, "error_code": "PAYLOAD_TOO_LARGE",
+                                 "message": "Request body too large."}, status_code=413)
+    elif request.method in ("POST", "PUT", "PATCH") and "chunked" in request.headers.get("transfer-encoding", "").lower():
+        # no declared length: read with a hard cap so a streamed body cannot exhaust memory
+        body = b""
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_BODY_BYTES:
+                return JSONResponse({"success": False, "error_code": "PAYLOAD_TOO_LARGE",
+                                     "message": "Request body too large."}, status_code=413)
+        request._body = body  # type: ignore[attr-defined]  # Starlette re-serves the cached body
+    response = await call_next(request)
+    for k, v in _SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    path = request.url.path
+    is_api = path.startswith("/api/") or path == "/health"
+    response.headers.setdefault("Content-Security-Policy", _API_CSP if is_api else _SPA_CSP)
+    if is_api and request.headers.get("authorization"):
+        # personal data (reports, account, billing state): never stored by shared caches or the browser cache
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
 
 
 @app.exception_handler(RequestValidationError)
 async def _validation(request: Request, exc: RequestValidationError):
+    # never echo the submitted values back (they can carry report data or personal data)
+    details = [{"loc": list(e.get("loc", ())), "msg": e.get("msg"), "type": e.get("type")} for e in exc.errors()]
     return JSONResponse({"success": False, "status": "failed", "error_code": "INVALID_REQUEST",
-                         "message": "Invalid request payload.", "details": exc.errors()}, status_code=422)
+                         "message": "Invalid request payload.", "details": details}, status_code=422)
 
 
 @app.exception_handler(Exception)

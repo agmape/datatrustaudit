@@ -35,7 +35,7 @@ export default function AssistantChat({ report }: { report: AuditReport }) {
     if (!q || busy) return;
     setMsgs((m) => [...m, { role: 'user', text: q }]); setInput(''); setBusy(true);
     try {
-      const d = await apiFetch<any>('/api/chat', { json: { message: q, report: ctx, language }, auth: false });
+      const d = await apiFetch<any>('/api/chat', { json: { message: q, report: ctx, language } });
       setMsgs((m) => [...m, { role: 'assistant', text: d.answer || '—', citations: d.citations, mode: d.mode }]);
     } catch {
       setMsgs((m) => [...m, { role: 'assistant', text: s.chatUnavailable }]);

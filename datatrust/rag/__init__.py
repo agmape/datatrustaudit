@@ -169,6 +169,16 @@ RULES: Dict[str, Dict[str, Any]] = {
         "queries": ["pii data layer avoid sending personally identifiable information", "dados pessoais segurança"],
         "docs": ["ga_pii", "gtm_datalayer", "lgpd"],
         "verify": "Inspecione `dataLayer` no console.", "fix": "Não envie dados pessoais em claro ao dataLayer."},
+    "SITE_NOT_SERVED_OVER_HTTPS": {
+        "queries": ["segurança dos dados pessoais medidas técnicas", "security of processing appropriate technical measures"],
+        "docs": ["lgpd", "gdpr"],
+        "verify": "Abra a página com http:// e confira o redirecionamento para https://.",
+        "fix": "Sirva todas as páginas em HTTPS com redirecionamento e HSTS."},
+    "TRACKING_OVER_INSECURE_HTTP": {
+        "queries": ["segurança dos dados pessoais medidas técnicas", "security of processing appropriate technical measures"],
+        "docs": ["lgpd", "gdpr"],
+        "verify": "Filtre a aba Rede por http:// e confira que não restam requisições de rastreamento.",
+        "fix": "Carregue tags e envie coletas apenas por https://."},
     "PII_VALUE_IN_BROWSER_STORAGE": {
         "queries": ["segurança dos dados pessoais medidas técnicas", "security of processing appropriate technical measures"],
         "docs": ["lgpd", "gdpr"],

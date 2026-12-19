@@ -585,6 +585,38 @@ RULES: Dict[str, Dict[str, Any]] = {
             possible="It increases exposure to third-party scripts.",
             ask="Avoid storing personal data in clear in cookies/localStorage.",
             confirm="Inspect Application > Storage.")},
+    "SITE_NOT_SERVED_OVER_HTTPS": {
+        "owner": "development",
+        "pt": dict(
+            title="Página aberta sem HTTPS (conexão sem criptografia)",
+            found="{n} página(s) terminaram de carregar em http://, sem redirecionar para https://. Tudo o que o visitante digita e o que as tags coletam nessas páginas trafega sem criptografia.",
+            observed="Observamos a página final carregada em http:// no navegador de teste.",
+            possible="Dados de formulários, cookies e identificadores podem ser lidos ou alterados por quem estiver na mesma rede (Wi-Fi público, provedor).",
+            ask="Servir todas as páginas em HTTPS, redirecionar http:// para https:// e ativar HSTS no servidor.",
+            confirm="Abrir o endereço com http:// e conferir que o navegador termina em https:// com o cadeado."),
+        "en": dict(
+            title="Page served without HTTPS (unencrypted connection)",
+            found="{n} page(s) finished loading on http:// with no redirect to https://. Everything the visitor types and everything the tags collect on these pages travels without encryption.",
+            observed="We observed the final page loaded on http:// in the test browser.",
+            possible="Form data, cookies and identifiers can be read or altered by anyone on the same network (public Wi-Fi, ISP).",
+            ask="Serve every page over HTTPS, redirect http:// to https:// and enable HSTS on the server.",
+            confirm="Open the address with http:// and check that the browser ends on https:// with the padlock.")},
+    "TRACKING_OVER_INSECURE_HTTP": {
+        "owner": "development",
+        "pt": dict(
+            title="Tags ou coletas de dados enviadas sem criptografia (http://)",
+            found="{requests} requisição(ões) de rastreamento usaram http:// sem criptografia para {hosts} ({vendors}). Coletas levam identificadores e dados da página em texto aberto, e um script de tag baixado por http pode ser alterado no caminho para executar qualquer código no site.",
+            observed="Observamos as requisições em http:// no navegador de teste.",
+            possible="Identificadores de visitantes podem ser interceptados, e o código de terceiros pode ser adulterado na rede.",
+            ask="Carregar todas as tags e enviar todas as coletas por https:// (atualizar snippets fixos em http://, pixels de imagem e endpoints do servidor).",
+            confirm="No DevTools > Rede, filtrar por 'http://' e conferir que nenhuma requisição de rastreamento aparece."),
+        "en": dict(
+            title="Tags or data collection sent without encryption (http://)",
+            found="{requests} tracking request(s) used plain http:// to {hosts} ({vendors}). Collection hits carry identifiers and page data in clear text, and a tag script fetched over http can be altered in transit to run any code on the site.",
+            observed="We observed the http:// requests in the test browser.",
+            possible="Visitor identifiers can be intercepted and third-party code can be tampered with on the network.",
+            ask="Load every tag and send every hit over https:// (update hard-coded http:// snippets, image pixels and server endpoints).",
+            confirm="In DevTools > Network, filter by 'http://' and check that no tracking request remains.")},
     "PII_VALUE_IN_FIRST_PARTY_URL": {
         "owner": "development",
         "pt": dict(

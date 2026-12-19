@@ -231,6 +231,28 @@ export const RULE_COPY: Record<string, RuleDef> = {
     action: 'A value shaped like {kind} was stored in a cookie or browser storage on {page}. Check whether it is needed; if so, protect or reduce it. Then confirm in Application > Storage.',
     validate: 'Browser storage no longer keeps the personal data without need.',
   }),
+  SITE_NOT_SERVED_OVER_HTTPS: D('personal_data', 5, 'dev', {
+    title: 'O site abre sem conexão segura (sem HTTPS).',
+    consequence: 'Tudo o que o visitante digita e o que as ferramentas coletam pode ser lido ou alterado por quem estiver na mesma rede.',
+    action: 'A página {page} terminou de carregar em http://. Configurem HTTPS em todas as páginas, redirecionem http:// para https:// e ativem HSTS no servidor.',
+    validate: 'Ao abrir o endereço com http://, o navegador termina em https:// com o cadeado.',
+  }, {
+    title: 'The site opens without a secure connection (no HTTPS).',
+    consequence: 'Anything the visitor types and anything the tools collect can be read or altered by anyone on the same network.',
+    action: 'The page {page} finished loading on http://. Set up HTTPS on every page, redirect http:// to https:// and enable HSTS on the server.',
+    validate: 'Opening the address with http:// ends on https:// with the padlock.',
+  }),
+  TRACKING_OVER_INSECURE_HTTP: D('personal_data', 4, 'dev', {
+    title: 'Ferramentas de marketing enviam dados sem criptografia.',
+    consequence: 'Identificadores dos visitantes podem ser interceptados e o código das tags pode ser adulterado no caminho.',
+    action: 'Foram observadas requisições de {tools} em http:// (sem criptografia) em {page}. Troquem os endereços fixos em http:// por https:// nos códigos das tags, pixels de imagem e endpoints do servidor.',
+    validate: 'Na aba Rede do navegador, nenhuma requisição de rastreamento usa http://.',
+  }, {
+    title: 'Marketing tools send data without encryption.',
+    consequence: 'Visitor identifiers can be intercepted and tag code can be tampered with in transit.',
+    action: 'Requests from {tools} over plain http:// were observed on {page}. Replace hard-coded http:// addresses with https:// in tag code, image pixels and server endpoints.',
+    validate: 'In the browser Network tab, no tracking request uses http://.',
+  }),
   CREDENTIAL_LIKE_PARAMETER: D('personal_data', 4, 'dev', {
     title: 'Algo com aparência de senha ou chave de acesso foi enviado.',
     consequence: 'Se for uma credencial real, alguém de fora pode usá-la.',

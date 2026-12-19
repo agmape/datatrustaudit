@@ -444,7 +444,17 @@
     "audience": "Best for",
     "analysisDefinition": "What counts as an analysis",
     "billingDisabled": "Payments are disabled in this version: nothing is charged and no paid feature is unlocked.",
-    "checkoutNote": "At checkout, use the same email as your DataTrust account ({email}). The plan is unlocked as soon as Kiwify confirms the payment."
+    "checkoutNote": "At checkout, use the same email as your DataTrust account ({email}). The plan is unlocked as soon as Kiwify confirms the payment.",
+    "privacyTitle": "Privacy and your data",
+    "privacyIntro": "You can download everything we keep about your account and erase your analysis history at any time.",
+    "exportData": "Download my data (JSON)",
+    "exporting": "Preparing…",
+    "deleteHistory": "Erase all history",
+    "deleteConfirm": "This erases every saved analysis and report and cannot be undone. This month's usage still counts toward the plan limit.",
+    "deleteConfirmBtn": "Yes, erase everything",
+    "cancel": "Cancel",
+    "deleted": "{n} analysis(es) erased.",
+    "privacyError": "Could not finish right now. Try again in a moment."
   },
   "plans": {
     "anonymous": "Visitor",

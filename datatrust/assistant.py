@@ -86,7 +86,7 @@ def _deterministic(message: str, ctx: Dict[str, Any], sources: List[Dict[str, An
     return "\n".join(lines)
 
 
-def answer(message: str, report: Dict[str, Any], language: str = "pt-BR") -> Dict[str, Any]:
+def answer(message: str, report: Dict[str, Any], language: str = "pt-BR", allow_llm: bool = True) -> Dict[str, Any]:
     ctx = build_context(report or {})
     if not ctx["findings"] and not ctx["tags"] and not report:
         return {"answer": "Nenhum relatório foi fornecido; não há o que responder sobre o site." if language.startswith("pt")
@@ -96,7 +96,7 @@ def answer(message: str, report: Dict[str, Any], language: str = "pt-BR") -> Dic
         sources = retrieve(message, k=4)
     except Exception:
         sources = []
-    api_key = os.getenv("GOOGLE_API_KEY")
+    api_key = os.getenv("GOOGLE_API_KEY") if allow_llm else None
     if not api_key:
         return {"answer": _deterministic(message, ctx, sources, language), "grounded": True, "citations": sources,
                 "mode": "deterministic"}

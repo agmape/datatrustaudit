@@ -152,6 +152,7 @@ def localize_report(report: Dict[str, Any], lang: str = "pt-BR") -> Dict[str, An
 _LEGAL_PT = {
     "LC_CONSENT": "Quando o consentimento é a base legal escolhida pelo controlador, a LGPD (arts. 7º, I e 8º) exige que ele seja livre, informado e inequívoco, e o guia da ANPD sobre cookies trata do consentimento para cookies não essenciais. Na UE, aplicam-se a Diretiva ePrivacy (art. 5(3)) e o art. 7 do GDPR. Um teste público não conhece a base legal definida pelo controlador; este comportamento pode exigir análise de finalidade e base legal.",
     "LC_PII": "Dados pessoais enviados a terceiros podem caracterizar uso compartilhado e, conforme o destinatário, transferência internacional (LGPD, arts. 7º, 26 e 33; GDPR, arts. 6, 28 e 44 e seguintes). A licitude depende de finalidade, base legal, contratos e transparência, que um teste público não avalia. Requer revisão jurídica/manual.",
+    "LC_SECURITY": "As leis de proteção de dados exigem medidas técnicas de segurança proporcionais ao risco (LGPD, art. 46; GDPR, art. 32). Enviar identificadores ou carregar código de tags sem criptografia os expõe a interceptação e adulteração na rede. Se as medidas são adequadas depende de revisão técnica e jurídica.",
     "LC_PINGS": "A adequação de pings sem cookies antes do consentimento depende da análise jurídica do controlador; autoridades não têm entendimento uniforme.",
 }
 
@@ -163,6 +164,8 @@ def _legal(text: str, lang: str) -> str:
         return _LEGAL_PT["LC_CONSENT"]
     if text.startswith("Personal data sent to third parties"):
         return _LEGAL_PT["LC_PII"]
+    if text.startswith("Data protection laws require technical security"):
+        return _LEGAL_PT["LC_SECURITY"]
     if text.startswith("Whether cookieless pings"):
         return _LEGAL_PT["LC_PINGS"]
     return text
